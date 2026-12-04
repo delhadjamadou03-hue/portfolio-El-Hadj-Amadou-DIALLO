@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Hadj Amadou Diallo | Ingénieur Génie Civil & Master 1 Génie Urbain</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0B2046',
+                            light: '#16356B',
+                            dark: '#061229',
+                        },
+                        steel: {
+                            DEFAULT: '#3B5984',
+                            light: '#5A78A3',
+                            pale: '#DCE4EE',
+                        },
+                        glacier: {
+                            DEFAULT: '#F3F5F8',
+                            dark: '#E6EAF0',
+                        },
+                        slateborder: '#E2E8F0'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Trame éditoriale subtile gris glacier / bleu acier */
+        .bg-editorial-grid {
+            background-size: 36px 36px;
+            background-image: 
+                linear-gradient(to right, rgba(11, 32, 70, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(11, 32, 70, 0.035) 1px, transparent 1px);
+        }
+
+        /* Animations d'apparition au défilement */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Effet 3D subtil sur le cadre portrait */
+        .photo-tilt-wrapper {
+            perspective: 1000px;
+        }
+        .photo-tilt-card {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        /* Cartes interactives */
+        .interactive-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+        }
+        .interactive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 28px -10px rgba(11, 32, 70, 0.09), 0 6px 14px -6px rgba(59, 89, 132, 0.08);
+            border-color: #0B2046;
+        }
+
+        /* Accordéon Formation */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .accordion-content.open {
+            grid-template-rows: 1fr;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+
+        /* Barres de compétences animées */
+        .skill-bar-fill {
+            width: 0%;
+            transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Scrollbar soignée dans les modales */
+        .modal-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-scroll::-webkit-scrollbar-track {
+            background: #F3F5F8;
+            border-radius: 9999px;
+        }
+        .modal-scroll::-webkit-scrollbar-thumb {
+            background: #DCE4EE;
+            border-radius: 9999px;
+        }
+        .modal-scroll::-webkit-scrollbar-thumb:hover {
+            background: #0B2046;
+        }
+
+        /* Impression / Export PDF */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #FFFFFF !important; }
+            .reveal { opacity: 1 !important; transform: none !important; }
+            section { break-inside: avoid; padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+        }
+    </style>
+</head>
+<body class="bg-white text-navy antialiased selection:bg-steel-pale selection:text-navy">
+
+    <!-- BARRE DE PROGRESSION DE LECTURE BLEU MARINE -->
+    <div class="fixed top-0 left-0 right-0 h-1 z-50 bg-glacier-dark no-print">
+        <div id="scroll-progress" class="h-full bg-navy w-0 transition-all duration-100"></div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-navy text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-steel/40 flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-steel flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-4 h-4 text-white"></i>
+            </div>
+            <span id="toast-message" class="text-sm font-medium">Action effectuée</span>
+        </div>
+    </div>
+
+    <!-- INPUTS CACHÉS POUR CHARGER PHOTO DE PROFIL ET MINIATURES -->
+    <input type="file" id="photo-file-input" accept="image/*" class="hidden">
+    <input type="file" id="project-thumb-input" accept="image/*" class="hidden">
+
+    <!-- ===================================================================== -->
+    <!-- BARRE DE NAVIGATION FIXE ÉPURÉE (STYLE ÉDITORIAL EN UN CLIC)           -->
+    <!-- ===================================================================== -->
+    <header class="fixed top-1 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-navy/20 transition-all no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Identité à gauche -->
+                <a href="#accueil" class="flex items-center gap-3 group">
+                    <span class="font-display font-extrabold text-navy text-lg sm:text-xl tracking-tight group-hover:text-steel transition-colors">
+                        El Hadj Amadou Diallo
+                    </span>
+                </a>
+
+                <!-- Navigation en un clic style éditorial (majuscules espacées) -->
+                <nav id="desktop-nav" class="hidden lg:flex items-center gap-6 xl:gap-8">
+                    <a href="#accueil" data-nav="accueil" class="nav-link py-2 text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy border-b-2 border-navy transition-all">
+                        Accueil
+                    </a>
+                    <a href="#formation" data-nav="formation" class="nav-link py-2 text-xs font-mono font-medium uppercase tracking-[0.18em] text-slate-500 hover:text-navy border-b-2 border-transparent transition-all">
+                        Formation
+                    </a>
+                    <a href="#projets" data-nav="projets" class="nav-link py-2 text-xs font-mono font-medium uppercase tracking-[0.18em] text-slate-500 hover:text-navy border-b-2 border-transparent transition-all">
+                        Projets
+                    </a>
+                    <a href="#experiences" data-nav="experiences" class="nav-link py-2 text-xs font-mono font-medium uppercase tracking-[0.18em] text-slate-500 hover:text-navy border-b-2 border-transparent transition-all">
+                        Expériences
+                    </a>
+                    <a href="#competences" data-nav="competences" class="nav-link py-2 text-xs font-mono font-medium uppercase tracking-[0.18em] text-slate-500 hover:text-navy border-b-2 border-transparent transition-all">
+                        Compétences
+                    </a>
+                    <a href="#contact" data-nav="contact" class="nav-link py-2 text-xs font-mono font-medium uppercase tracking-[0.18em] text-slate-500 hover:text-navy border-b-2 border-transparent transition-all">
+                        Contact
+                    </a>
+                </nav>
+
+                <!-- Action PDF compacte + Menu mobile -->
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-navy hover:bg-navy-light shadow-xs transition-all cursor-pointer" title="Exporter en PDF / Imprimer">
+                        <i data-lucide="printer" class="w-3.5 h-3.5 text-steel-pale"></i>
+                        <span>PDF</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="lg:hidden p-2.5 rounded-xl text-navy hover:bg-glacier transition-colors" aria-label="Menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile / Tablette -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slateborder px-4 pt-2 pb-4 space-y-1 shadow-xl">
+            <a href="#accueil" class="mobile-link block px-4 py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy hover:bg-glacier">Accueil</a>
+            <a href="#formation" class="mobile-link block px-4 py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy hover:bg-glacier">Formation</a>
+            <a href="#projets" class="mobile-link block px-4 py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy hover:bg-glacier">Projets</a>
+            <a href="#experiences" class="mobile-link block px-4 py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy hover:bg-glacier">Expériences</a>
+            <a href="#competences" class="mobile-link block px-4 py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy hover:bg-glacier">Compétences</a>
+            <a href="#contact" class="mobile-link block px-4 py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy hover:bg-glacier">Contact</a>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 01. SECTION ACCUEIL (MISE EN PAGE ASYMÉTRIQUE ÉDITION MODERNE)         -->
+    <!-- ===================================================================== -->
+    <section id="accueil" class="relative pt-24 pb-16 sm:pt-28 sm:pb-20 bg-white bg-editorial-grid border-b border-slateborder overflow-hidden">
+        <!-- Motifs géométriques minimalistes façon édition moderne -->
+        <div class="absolute top-20 right-0 w-48 h-80 bg-glacier rounded-l-[3rem] border-l border-y border-slateborder/80 pointer-events-none"></div>
+        <svg class="absolute top-28 left-6 w-28 h-28 text-steel-pale pointer-events-none hidden xl:block" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="60" cy="60" r="32" stroke="#3B5984" stroke-opacity="0.25" stroke-width="1.2"/>
+            <line x1="60" y1="0" x2="60" y2="120" stroke="currentColor" stroke-width="1"/>
+            <line x1="0" y1="60" x2="120" y2="60" stroke="currentColor" stroke-width="1"/>
+        </svg>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                
+                <!-- COLONNE GAUCHE (7 colonnes) -->
+                <div class="lg:col-span-7 space-y-5 pt-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy text-white text-[11px] sm:text-xs font-bold tracking-wider uppercase shadow-2xs">
+                            <span class="w-2 h-2 rounded-full bg-steel-pale"></span>
+                            Ingénieur Génie Civil (CTI) · Master 1 Génie Urbain (EIVP)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-glacier border border-slateborder text-navy text-xs font-semibold">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-steel"></i>
+                            Paris, France
+                        </span>
+                    </div>
+
+                    <!-- Grand titre bleu marine #0B2046 -->
+                    <div>
+                        <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-navy tracking-tight leading-[1.12]">
+                            El Hadj Amadou Diallo
+                        </h1>
+                        <p class="text-base sm:text-lg font-bold text-steel mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <span>École Polytechnique de Thiès</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-steel-pale"></span>
+                            <span class="text-navy">École des Ingénieurs de la Ville de Paris (EIVP)</span>
+                        </p>
+                    </div>
+
+                    <!-- Présentation synthétique polyvalente -->
+                    <div class="bg-glacier rounded-2xl p-5 sm:p-6 border border-slateborder space-y-3">
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            Ingénieur en génie civil diplômé de l'École Polytechnique de Thiès (diplôme accrédité CTI) et actuellement en Master 1 Génie urbain à l'EIVP, je dispose d'un profil polyvalent et transversal couvrant l'ensemble du cycle de vie des projets d'infrastructures et d'aménagement.
+                        </p>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            De la conduite de travaux bâtiment & génie civil (structures béton armé R+11, suivi HSE) au pilotage et suivi de projets d'infrastructures (réunions de chantier, marchés, DAO, avenants, BRT et priorisation de 82 terminaux au CETUD), en passant par l'aménagement urbain, l'hydraulique, les SIG / photogrammétrie 3D et la data science & modélisation, j'accompagne bureaux d'études, entreprises de construction, collectivités, opérateurs de mobilité et cabinets de conseil.
+                        </p>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="flex flex-wrap items-center gap-3 pt-1 no-print">
+                        <a href="#projets" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-semibold text-sm shadow-sm transition-all">
+                            <i data-lucide="folder-kanban" class="w-4 h-4 text-steel-pale"></i>
+                            <span>Explorer les 8 projets</span>
+                        </a>
+                        <button onclick="downloadVCard()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-glacier hover:bg-steel-pale/60 text-navy font-semibold text-sm border border-slateborder transition-all cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4 text-steel"></i>
+                            <span>Télécharger vCard</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- COLONNE DROITE (5 colonnes) : CADRE PORTRAIT RATIO 3:4 + BOUTON CHANGER LA PHOTO -->
+                <div class="lg:col-span-5 flex flex-col items-center lg:items-end">
+                    <div class="photo-tilt-wrapper w-full max-w-[340px] sm:max-w-[360px]">
+                        <div id="hero-photo-card" class="photo-tilt-card relative bg-white p-3.5 rounded-[1.75rem] border border-slateborder shadow-lg">
+                            <!-- Blocs géométriques bleu marine & gris glacier en arrière-plan -->
+                            <div class="absolute -top-3 -left-3 w-28 h-28 bg-steel-pale rounded-tl-[2rem] rounded-br-2xl -z-10"></div>
+                            <div class="absolute -bottom-3 -right-3 w-32 h-32 bg-navy rounded-br-[2rem] rounded-tl-2xl -z-10"></div>
+
+                            <!-- Conteneur Portrait Ratio 3:4 -->
+                            <div class="relative aspect-[3/4] w-full rounded-[1.25rem] overflow-hidden bg-gradient-to-br from-navy via-navy-light to-steel group">
+                                
+                                <!-- Image chargée automatiquement depuis le dépôt GitHub (photo-profil.jpg) ou via localStorage -->
+                                <img 
+                                    id="profile-photo-img"
+                                    src="photo-profil.jpg" 
+                                    alt="El Hadj Amadou Diallo - Ingénieur Génie Civil & Master 1 Génie Urbain" 
+                                    onload="handleDefaultProfilePhotoLoad()"
+                                    onerror="handleDefaultProfilePhotoError()"
+                                    class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                                >
+
+                                <!-- Illustration géométrique minimaliste affichée uniquement si photo-profil.jpg est absent -->
+                                <div id="profile-photo-fallback" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center relative">
+                                    <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 300 400" fill="none">
+                                        <circle cx="150" cy="155" r="72" stroke="#FFFFFF" stroke-width="1"/>
+                                        <line x1="30" y1="295" x2="270" y2="295" stroke="#DCE4EE" stroke-width="1.2"/>
+                                        <line x1="65" y1="315" x2="235" y2="315" stroke="#DCE4EE" stroke-width="1"/>
+                                    </svg>
+
+                                    <div class="relative z-10 w-20 h-20 rounded-2xl bg-white/10 border border-steel-pale/50 flex items-center justify-center mb-4 shadow-md">
+                                        <span class="font-display font-extrabold text-2xl text-white tracking-wider">EAD</span>
+                                    </div>
+                                    <p class="relative z-10 font-display font-bold text-white text-base">El Hadj Amadou Diallo</p>
+                                    <p class="relative z-10 text-xs text-steel-pale mt-1.5 max-w-[210px] leading-relaxed">
+                                        Utilisez le bouton « Changer la photo » ci-dessous pour afficher votre portrait
+                                    </p>
+                                </div>
+
+                                <!-- Bandeau bas sobre -->
+                                <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy-dark/90 via-navy/40 to-transparent pointer-events-none"></div>
+                                <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-white pointer-events-none">
+                                    <div>
+                                        <span class="text-[10px] uppercase tracking-wider text-steel-pale font-bold block">Double Diplôme</span>
+                                        <span class="text-xs font-display font-bold">EPT Thiès · EIVP Paris</span>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-lg bg-navy/90 border border-steel-pale/30 text-[10px] font-semibold text-white">
+                                        Génie Urbain
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Barre d'action bien visible : Changer la photo -->
+                            <div class="mt-3 pt-2.5 border-t border-slateborder flex items-center justify-between gap-2 px-0.5 no-print">
+                                <button 
+                                    type="button"
+                                    onclick="triggerPhotoUpload()" 
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold shadow-2xs transition-all cursor-pointer"
+                                >
+                                    <i data-lucide="camera" class="w-3.5 h-3.5 text-steel-pale"></i>
+                                    <span>Changer la photo</span>
+                                </button>
+
+                                <button 
+                                    type="button"
+                                    id="reset-photo-btn"
+                                    onclick="resetProfilePhoto()" 
+                                    class="hidden inline-flex items-center justify-center p-2.5 rounded-xl bg-glacier hover:bg-steel-pale text-navy text-xs font-semibold border border-slateborder transition-colors cursor-pointer"
+                                    title="Supprimer la photo enregistrée"
+                                >
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-steel"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 02. SECTION FORMATION (2E POSITION JUSTE APRÈS ACCUEIL)               -->
+    <!-- ===================================================================== -->
+    <section id="formation" class="py-20 sm:py-24 bg-glacier border-b border-slateborder">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slateborder text-xs font-bold text-steel uppercase tracking-wider mb-3">
+                        <span>02 • Parcours Académique</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-navy">Formation</h2>
+                </div>
+                <p class="text-sm text-slate-600 max-w-md">
+                    Un double parcours d'ingénierie associant génie civil et aménagement urbain entre Thiès et Paris.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Formation 01 : EIVP -->
+                <div class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-navy text-white font-mono font-bold text-sm flex items-center justify-center">01</span>
+                            <span class="px-3 py-1 rounded-full bg-steel-pale text-navy text-xs font-bold">2026 · En cours</span>
+                        </div>
+                        <h3 class="font-display text-lg sm:text-xl font-extrabold text-navy leading-snug">
+                            Master 1 Génie urbain
+                        </h3>
+                        <p class="text-sm font-bold text-steel mt-1">
+                            École des ingénieurs de la Ville de Paris (EIVP)
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-steel"></i>
+                            <span>Paris, France</span>
+                        </p>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slateborder">
+                        <button type="button" onclick="toggleAccordion('acc-eivp', this)" class="w-full flex items-center justify-between text-xs font-bold text-navy hover:text-steel cursor-pointer">
+                            <span>Axes d'études & spécialisation</span>
+                            <i data-lucide="chevron-up" class="w-4 h-4 text-steel transition-transform"></i>
+                        </button>
+                        <div id="acc-eivp" class="accordion-content open">
+                            <div class="accordion-inner">
+                                <ul class="mt-3 space-y-1.5 text-xs text-slate-600">
+                                    <li>• Aménagement durable, résilience urbaine & risques</li>
+                                    <li>• Gestion alternative des eaux pluviales (Parapluie)</li>
+                                    <li>• Mobilité urbaine, VRD & planification territoriale</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formation 02 : EPT -->
+                <div class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-steel text-white font-mono font-bold text-sm flex items-center justify-center">02</span>
+                            <span class="px-3 py-1 rounded-full bg-glacier text-navy border border-slateborder text-xs font-bold">Août 2026 · Accrédité CTI</span>
+                        </div>
+                        <h3 class="font-display text-lg sm:text-xl font-extrabold text-navy leading-snug">
+                            Diplôme d'ingénieur en génie civil
+                        </h3>
+                        <p class="text-sm font-bold text-steel mt-1">
+                            École Polytechnique de Thiès (EPT)
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-steel"></i>
+                            <span>Thiès, Sénégal</span>
+                        </p>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slateborder">
+                        <button type="button" onclick="toggleAccordion('acc-ept', this)" class="w-full flex items-center justify-between text-xs font-bold text-navy hover:text-steel cursor-pointer">
+                            <span>Axes d'études & spécialisation</span>
+                            <i data-lucide="chevron-up" class="w-4 h-4 text-steel transition-transform"></i>
+                        </button>
+                        <div id="acc-ept" class="accordion-content open">
+                            <div class="accordion-inner">
+                                <ul class="mt-3 space-y-1.5 text-xs text-slate-600">
+                                    <li>• Structures, béton armé, éléments finis (ANSYS)</li>
+                                    <li>• Hydraulique urbaine, barrages & assainissement</li>
+                                    <li>• SIG (QGIS), photogrammétrie drone & conduite de travaux</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formation 03 : Bac S2 -->
+                <div class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="w-10 h-10 rounded-xl bg-glacier text-navy border border-slateborder font-mono font-bold text-sm flex items-center justify-center">03</span>
+                            <span class="px-3 py-1 rounded-full bg-glacier text-steel border border-slateborder text-xs font-bold">2021 · Mention Bien</span>
+                        </div>
+                        <h3 class="font-display text-lg sm:text-xl font-extrabold text-navy leading-snug">
+                            Baccalauréat S2 (Sciences Expérimentales)
+                        </h3>
+                        <p class="text-sm font-bold text-steel mt-1">
+                            Collège Saint Gabriel
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-steel"></i>
+                            <span>Thiès, Sénégal</span>
+                        </p>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slateborder">
+                        <button type="button" onclick="toggleAccordion('acc-bac', this)" class="w-full flex items-center justify-between text-xs font-bold text-navy hover:text-steel cursor-pointer">
+                            <span>Socle scientifique</span>
+                            <i data-lucide="chevron-up" class="w-4 h-4 text-steel transition-transform"></i>
+                        </button>
+                        <div id="acc-bac" class="accordion-content open">
+                            <div class="accordion-inner">
+                                <ul class="mt-3 space-y-1.5 text-xs text-slate-600">
+                                    <li>• Mathématiques, Physique-Chimie & Sciences de la Vie</li>
+                                    <li>• Admission sur concours aux classes préparatoires de l'EPT</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 03. SECTION PROJETS ACADÉMIQUES & TECHNIQUES (EIVP & EPT)             -->
+    <!-- ===================================================================== -->
+    <section id="projets" class="py-20 sm:py-24 bg-white border-b border-slateborder">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glacier border border-slateborder text-xs font-bold text-steel uppercase tracking-wider mb-3">
+                        <span>03 • Études de Cas & Ingénierie (EIVP / EPT)</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-navy">
+                        Projets Académiques & Techniques (<span id="total-acad-count">8</span>)
+                    </h2>
+                    <p class="text-sm text-slate-600 mt-1.5 max-w-2xl">
+                        Consultez les fiches techniques détaillées, chargez vos propres miniatures 16:9 ou associez les liens PDF de vos rapports complets.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+                    <button type="button" onclick="openAddProjectModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs sm:text-sm font-bold shadow-2xs transition-all cursor-pointer">
+                        <i data-lucide="file-plus-2" class="w-4 h-4 text-steel-pale"></i>
+                        <span>Lier un rapport PDF / Ajouter un projet</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barre de filtres + Recherche -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 no-print reveal">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="setAcademicFilter('all')" data-acadfilter="all" class="acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy text-white shadow-2xs transition-all cursor-pointer">
+                        Tous (8)
+                    </button>
+                    <button type="button" onclick="setAcademicFilter('genie-urbain')" data-acadfilter="genie-urbain" class="acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-glacier text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
+                        Génie Urbain & Risques
+                    </button>
+                    <button type="button" onclick="setAcademicFilter('hydraulique')" data-acadfilter="hydraulique" class="acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-glacier text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
+                        Hydraulique & Eau
+                    </button>
+                    <button type="button" onclick="setAcademicFilter('sig')" data-acadfilter="sig" class="acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-glacier text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
+                        SIG & Photogrammétrie
+                    </button>
+                    <button type="button" onclick="setAcademicFilter('structures')" data-acadfilter="structures" class="acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-glacier text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
+                        Structures & MEF
+                    </button>
+                </div>
+
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-steel absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="academic-search" 
+                        oninput="renderAcademicProjects()" 
+                        placeholder="Rechercher (QGIS, ANSYS, Parapluie...)" 
+                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-navy"
+                    >
+                </div>
+            </div>
+
+            <!-- Grille des 8 projets -->
+            <div id="academic-projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
+            <!-- État vide si aucun résultat -->
+            <div id="academic-empty-state" class="hidden text-center py-12 bg-glacier rounded-3xl border border-slateborder">
+                <p class="font-display font-bold text-navy text-base">Aucun projet ne correspond à votre recherche.</p>
+                <button type="button" onclick="resetAcademicFilters()" class="mt-3 px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold cursor-pointer">
+                    Réinitialiser les filtres
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 04. SECTION EXPÉRIENCES PROFESSIONNELLES (SUIVI DE PROJET & SOFT SKILLS) -->
+    <!-- ===================================================================== -->
+    <section id="experiences" class="py-20 sm:py-24 bg-glacier border-b border-slateborder">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slateborder text-xs font-bold text-steel uppercase tracking-wider mb-3">
+                        <span>04 • Parcours Professionnel & Suivi de Projet</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-navy">Expériences Professionnelles</h2>
+                    <p class="text-sm text-slate-600 mt-1.5 max-w-2xl">
+                        Une double culture terrain et maîtrise d'ouvrage : conduite de travaux, suivi contractuel et administratif des marchés, coordination multi-acteurs et études techniques.
+                    </p>
+                </div>
+
+                <!-- Filtres domaines -->
+                <div class="flex flex-wrap gap-2 no-print shrink-0">
+                    <button onclick="filterExperiences('all')" data-expfilter="all" class="exp-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy text-white shadow-2xs transition-all cursor-pointer">
+                        Toutes (4)
+                    </button>
+                    <button onclick="filterExperiences('suivi-projet')" data-expfilter="suivi-projet" class="exp-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
+                        Suivi de Projet & Marchés
+                    </button>
+                    <button onclick="filterExperiences('mobilite')" data-expfilter="mobilite" class="exp-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
+                        Transport & Mobilité
+                    </button>
+                    <button onclick="filterExperiences('batiment')" data-expfilter="batiment" class="exp-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
+                        Bâtiment & Génie Civil
+                    </button>
+                </div>
+            </div>
+
+            <!-- Liste des expériences -->
+            <div id="experiences-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- EXP 1 : CETUD PFE -->
+                <article data-expcat="mobilite suivi-projet batiment" class="interactive-card md:col-span-2 bg-white rounded-3xl border border-slateborder p-6 sm:p-8 relative overflow-hidden reveal">
+                    <div class="absolute top-0 left-0 w-2 h-full bg-navy"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-navy text-white">Stage de fin d'études (PFE)</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-steel-pale text-navy">CETUD · Dakar</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-glacier text-steel border border-slateborder">Suivi de projet & Études</span>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-steel bg-glacier px-3 py-1 rounded-full border border-slateborder">Avr. – Août 2026</span>
+                    </div>
+
+                    <h3 class="font-display text-xl sm:text-2xl font-extrabold text-navy">
+                        Suivi de travaux de gares urbaines & priorisation des investissements sur les terminus de bus de Dakar
+                    </h3>
+                    <p class="text-sm font-bold text-steel mt-1 mb-5">
+                        Conseil Exécutif des Transports Urbains Durables · Assistant chef de projet / Chargé d'études transport
+                    </p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
+                        <!-- Volet 1 : Suivi de projet & gestion contractuelle -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-glacier border border-slateborder space-y-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-navy text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="hard-hat" class="w-4 h-4 text-steel-pale"></i>
+                                </span>
+                                <h4 class="font-display font-bold text-sm text-navy">Suivi de projet & pilotage contractuel des marchés</h4>
+                            </div>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-navy shrink-0 mt-0.5"></i>
+                                    <span>Suivi des travaux de deux gares urbaines à Dakar : participation et animation des réunions de chantier, suivi du planning et contrôle de la bonne exécution des travaux.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-navy shrink-0 mt-0.5"></i>
+                                    <span>Contrôle technique et administratif : vérification de la conformité des matériaux et du respect des exigences contractuelles et administratives des marchés.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-navy shrink-0 mt-0.5"></i>
+                                    <span>Ingénierie contractuelle & rédaction : rédaction de rapports d'avancement, d'avenants, de dossiers d'appel d'offres (DAO) et de contrats.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Volet 2 : Diagnostic territorial & priorisation des investissements -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-glacier border border-slateborder space-y-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-steel text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="map-pinned" class="w-4 h-4 text-white"></i>
+                                </span>
+                                <h4 class="font-display font-bold text-sm text-navy">Diagnostic SIG & priorisation des investissements (terminus)</h4>
+                            </div>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-steel shrink-0 mt-0.5"></i>
+                                    <span>Recensement & base de données géoréférencée (82 terminus de bus) : consolidation sous SIG des surfaces/emprises, de la domanialité (public, privé), du nombre de lignes desservies, de l'état des infrastructures et des projets de rénovation en cours.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-steel shrink-0 mt-0.5"></i>
+                                    <span>Priorisation multicritère des investissements : pondération des indicateurs d'exploitation, de la projection démographique à l'horizon 2035 et du nombre d'équipements générateurs de flux dans la zone de chalandise de 15 min autour de chaque terminus, identifiant 21 terminus prioritaires.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-steel shrink-0 mt-0.5"></i>
+                                    <span>Intermodalité & outils décisionnels : articulation BRT / TER / Dakar Dem Dikk / AFTU, cartographies sous QGIS et tableaux de bord sous Python et Streamlit.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Soft Skills & Compétences clés -->
+                    <div class="pt-3 border-t border-slateborder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-navy mr-1">Soft skills :</span>
+                            <span class="px-2.5 py-1 rounded-full bg-navy text-white text-[11px] font-semibold">Pilotage contractuel & DAO</span>
+                            <span class="px-2.5 py-1 rounded-full bg-navy text-white text-[11px] font-semibold">Animation réunions de chantier</span>
+                            <span class="px-2.5 py-1 rounded-full bg-navy text-white text-[11px] font-semibold">Rigueur rédactionnelle</span>
+                            <span class="px-2.5 py-1 rounded-full bg-navy text-white text-[11px] font-semibold">Aide à la décision</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-glacier text-navy border border-slateborder text-xs font-semibold">QGIS</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-glacier text-navy border border-slateborder text-xs font-semibold">Python & Streamlit</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-glacier text-navy border border-slateborder text-xs font-semibold">Horizon 2035</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- EXP 2 : CETUD BRT -->
+                <article data-expcat="mobilite suivi-projet batiment" class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-steel-pale text-navy">Stage de maîtrise · 4e année</span>
+                            <span class="font-mono text-xs font-bold text-slate-500">Août – Oct. 2025</span>
+                        </div>
+                        <h3 class="font-display text-lg sm:text-xl font-extrabold text-navy">
+                            Projet BRT de Dakar — Suivi de construction & gestion de projet
+                        </h3>
+                        <p class="text-xs sm:text-sm font-bold text-steel mt-1 mb-4">
+                            CETUD · Assistant chef de projet (Corridor 18,3 km · &gt; 200 M$)
+                        </p>
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-700 mb-5">
+                            <li class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-navy mt-2 shrink-0"></span>
+                                <span>Suivi de la construction d'un corridor BRT de 18,3 km desservant &gt; 300 000 usagers/jour, contrôle qualité et sauvegarde environnementale.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-navy mt-2 shrink-0"></span>
+                                <span>Contribution à l'évaluation des offres et à la préparation des dossiers d'appel d'offres (DAO) pour un projet de plus de 200 M$.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-navy mt-2 shrink-0"></span>
+                                <span>Coordination transversale avec les services de l'État, les entreprises de travaux, les ONG et les communautés locales.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="space-y-2.5 pt-3 border-t border-slateborder">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-navy mr-0.5">Soft skills :</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-semibold">Coordination multi-acteurs</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-semibold">Diplomatie institutionnelle</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-semibold">Rigueur contractuelle</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-glacier text-navy text-xs font-semibold">Corridor BRT 18,3 km</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-glacier text-navy text-xs font-semibold">Appels d'offres &gt; 200 M$</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- EXP 3 : SOTRACOR -->
+                <article data-expcat="batiment suivi-projet" class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-glacier text-navy border border-slateborder">Stage en construction</span>
+                            <span class="font-mono text-xs font-bold text-slate-500">Août – Sept. 2024</span>
+                        </div>
+                        <h3 class="font-display text-lg sm:text-xl font-extrabold text-navy">
+                            Supervision d'un bâtiment béton armé R+10 (11 niveaux)
+                        </h3>
+                        <p class="text-xs sm:text-sm font-bold text-steel mt-1 mb-4">
+                            SOTRACOR · Dakar · Assistant conducteur de travaux
+                        </p>
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-700 mb-5">
+                            <li class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-steel mt-2 shrink-0"></span>
+                                <span>Supervision d'un bâtiment en béton armé de 11 niveaux (R+10) et contrôle technique d'exécution.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-steel mt-2 shrink-0"></span>
+                                <span>Application rigoureuse des protocoles HSE, sensibilisation des équipes terrain et suivi quotidien de l'avancement.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="space-y-2.5 pt-3 border-t border-slateborder">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-navy mr-0.5">Soft skills :</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-semibold">Leadership terrain</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-semibold">Vigilance HSE</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-semibold">Gestion des priorités</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-glacier text-navy text-xs font-semibold">Béton armé R+10</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-glacier text-navy text-xs font-semibold">Protocoles HSE</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- EXP 4 : SBS GROUP -->
+                <article data-expcat="batiment suivi-projet" class="interactive-card md:col-span-2 bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between gap-4 reveal">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-glacier text-navy border border-slateborder">Stage d'ingénierie de terrain</span>
+                                <span class="font-mono text-xs font-bold text-slate-500">Sept. – Oct. 2023</span>
+                            </div>
+                            <h3 class="font-display text-lg sm:text-xl font-extrabold text-navy">
+                                Suivi structurel, reporting & contrôle des coûts — SBS Group (Dakar)
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-700 max-w-4xl">
+                                Assistant conducteur de travaux : suivi des travaux de béton structurel, lecture de plans d'exécution et contrôle de conformité des ouvrages ; élaboration de rapports d'avancement et suivi des coûts en appui direct à la prise de décision.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slateborder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-navy mr-1">Soft skills :</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-semibold">Esprit d'équipe</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-semibold">Réactivité chantier</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-navy text-white text-[11px] font-semibold">Reporting financier structuré</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
+                            <span class="px-3 py-1 rounded-xl bg-glacier text-navy border border-slateborder text-xs font-semibold">Plans d'exécution</span>
+                            <span class="px-3 py-1 rounded-xl bg-glacier text-navy border border-slateborder text-xs font-semibold">Suivi des coûts</span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- Bandeau dédié : Atouts & Savoir-être (Soft Skills) en gestion de projet (PLACÉ APRÈS LES STAGES) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slateborder shadow-2xs mt-8 reveal">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-navy text-white flex items-center justify-center">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-steel-pale"></i>
+                        </span>
+                        <span>Savoir-être & Soft Skills clés en pilotage de projet</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-steel">Maîtrise d'ouvrage · Maîtrise d'œuvre · Chantier</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-glacier border border-slateborder">
+                        <div class="flex items-center gap-2 mb-1">
+                            <i data-lucide="file-signature" class="w-4 h-4 text-navy shrink-0"></i>
+                            <span class="font-display font-bold text-xs text-navy">Pilotage & Suivi de Projet</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            Suivi de planning, marchés publics, rédaction de DAO, contrats, avenants et rapports d'avancement.
+                        </p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-glacier border border-slateborder">
+                        <div class="flex items-center gap-2 mb-1">
+                            <i data-lucide="message-square-share" class="w-4 h-4 text-navy shrink-0"></i>
+                            <span class="font-display font-bold text-xs text-navy">Coordination Multi-Acteurs</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            Animation de réunions de chantier, interface entre État, entreprises, bureaux de contrôle, ONG et riverains.
+                        </p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-glacier border border-slateborder">
+                        <div class="flex items-center gap-2 mb-1">
+                            <i data-lucide="clipboard-check" class="w-4 h-4 text-navy shrink-0"></i>
+                            <span class="font-display font-bold text-xs text-navy">Rigueur & Esprit de Synthèse</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            Contrôle de conformité technique et administrative, traçabilité documentaire et aide à la décision.
+                        </p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-glacier border border-slateborder">
+                        <div class="flex items-center gap-2 mb-1">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-navy shrink-0"></i>
+                            <span class="font-display font-bold text-xs text-navy">Leadership Terrain & Culture HSE</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            Encadrement opérationnel des équipes sur site, réactivité face aux aléas et application stricte des protocoles HSE.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 05. SECTION COMPÉTENCES & OUTILS (6 PÔLES D'EXPERTISE)                -->
+    <!-- ===================================================================== -->
+    <section id="competences" class="py-20 sm:py-24 bg-white border-b border-slateborder">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glacier border border-slateborder text-xs font-bold text-steel uppercase tracking-wider mb-3">
+                        <span>05 • Savoir-Faire & Logiciels</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-navy">Compétences & Outils</h2>
+                </div>
+                <p class="text-sm text-slate-600 max-w-md">
+                    Sélectionnez un domaine pour explorer les outils numériques, normes et méthodologies maîtrisés.
+                </p>
+            </div>
+
+            <!-- 6 Onglets interactifs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 no-print reveal">
+                <button onclick="selectSkillTab('transport')" data-skilltab="transport" class="skill-tab active p-4 rounded-2xl border-2 border-navy bg-navy text-white text-left transition-all cursor-pointer">
+                    <i data-lucide="train-front" class="w-5 h-5 text-steel-pale mb-2"></i>
+                    <span class="font-display font-bold text-xs sm:text-sm block">Transports & Mobilité Urbaine</span>
+                </button>
+                <button onclick="selectSkillTab('urbanisme')" data-skilltab="urbanisme" class="skill-tab p-4 rounded-2xl border border-slateborder bg-glacier text-navy hover:border-navy text-left transition-all cursor-pointer">
+                    <i data-lucide="landmark" class="w-5 h-5 text-steel mb-2"></i>
+                    <span class="font-display font-bold text-xs sm:text-sm block">Génie Urbain & Aménagement</span>
+                </button>
+                <button onclick="selectSkillTab('hydraulique')" data-skilltab="hydraulique" class="skill-tab p-4 rounded-2xl border border-slateborder bg-glacier text-navy hover:border-navy text-left transition-all cursor-pointer">
+                    <i data-lucide="waves" class="w-5 h-5 text-steel mb-2"></i>
+                    <span class="font-display font-bold text-xs sm:text-sm block">Hydraulique & Gestion de l'Eau</span>
+                </button>
+                <button onclick="selectSkillTab('sig')" data-skilltab="sig" class="skill-tab p-4 rounded-2xl border border-slateborder bg-glacier text-navy hover:border-navy text-left transition-all cursor-pointer">
+                    <i data-lucide="globe-2" class="w-5 h-5 text-steel mb-2"></i>
+                    <span class="font-display font-bold text-xs sm:text-sm block">SIG, Photogrammétrie & 3D</span>
+                </button>
+                <button onclick="selectSkillTab('genie-civil')" data-skilltab="genie-civil" class="skill-tab p-4 rounded-2xl border border-slateborder bg-glacier text-navy hover:border-navy text-left transition-all cursor-pointer">
+                    <i data-lucide="hard-hat" class="w-5 h-5 text-steel mb-2"></i>
+                    <span class="font-display font-bold text-xs sm:text-sm block">Génie Civil & Construction</span>
+                </button>
+                <button onclick="selectSkillTab('data')" data-skilltab="data" class="skill-tab p-4 rounded-2xl border border-slateborder bg-glacier text-navy hover:border-navy text-left transition-all cursor-pointer">
+                    <i data-lucide="code-2" class="w-5 h-5 text-steel mb-2"></i>
+                    <span class="font-display font-bold text-xs sm:text-sm block">Data Science & Modélisation</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 06. SECTION ENGAGEMENT, LANGUES & CONTACT                             -->
+    <!-- ===================================================================== -->
+    <section id="contact" class="py-20 sm:py-24 bg-glacier">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            
+            <!-- Engagement, Langues & Centres d'intérêt -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+                <!-- Engagement -->
+                <div class="bg-white rounded-3xl p-6 border border-slateborder shadow-2xs space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center">
+                            <i data-lucide="award" class="w-4 h-4 text-steel-pale"></i>
+                        </span>
+                        <h3 class="font-display font-bold text-navy text-lg">Engagement</h3>
+                    </div>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                        <li class="p-3 rounded-xl bg-glacier border border-slateborder">
+                            <strong class="text-navy block">Chef d'équipe — Aménagement paysager</strong>
+                            <span>Projet d'aménagement du campus EPT (projet lauréat).</span>
+                        </li>
+                        <li class="p-3 rounded-xl bg-glacier border border-slateborder">
+                            <strong class="text-navy block">Cellule multimédia</strong>
+                            <span>Communication auprès des étudiants.</span>
+                        </li>
+                        <li class="p-3 rounded-xl bg-glacier border border-slateborder">
+                            <strong class="text-navy block">Comité d'organisation</strong>
+                            <span>Logistique des événements de l'école.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Langues & Permis -->
+                <div class="bg-white rounded-3xl p-6 border border-slateborder shadow-2xs flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-steel-pale text-navy flex items-center justify-center">
+                                <i data-lucide="languages" class="w-4 h-4"></i>
+                            </span>
+                            <h3 class="font-display font-bold text-navy text-lg">Langues & Atouts</h3>
+                        </div>
+                        <div class="space-y-2.5">
+                            <div class="p-3 rounded-xl bg-glacier border border-slateborder flex items-center justify-between">
+                                <span class="text-sm font-semibold text-navy">Français</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-navy text-white text-xs font-bold">Courant</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-glacier border border-slateborder flex items-center justify-between">
+                                <span class="text-sm font-semibold text-navy">Anglais</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-steel text-white text-xs font-mono font-bold">TOEIC 955/990</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-glacier border border-slateborder flex items-center gap-2.5 text-xs sm:text-sm font-bold text-navy">
+                        <i data-lucide="car" class="w-4 h-4 text-steel"></i>
+                        <span>Permis B</span>
+                    </div>
+                </div>
+
+                <!-- Centres d'intérêt -->
+                <div class="bg-white rounded-3xl p-6 border border-slateborder shadow-2xs flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-glacier text-steel border border-slateborder flex items-center justify-center">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </span>
+                            <h3 class="font-display font-bold text-navy text-lg">Centres d'intérêt</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-2 rounded-xl bg-glacier text-navy border border-slateborder text-xs font-semibold">Urbanisme durable et climat</span>
+                            <span class="px-3 py-2 rounded-xl bg-glacier text-navy border border-slateborder text-xs font-semibold">Technologie</span>
+                            <span class="px-3 py-2 rounded-xl bg-glacier text-navy border border-slateborder text-xs font-semibold">Basketball</span>
+                            <span class="px-3 py-2 rounded-xl bg-glacier text-navy border border-slateborder text-xs font-semibold">Natation</span>
+                            <span class="px-3 py-2 rounded-xl bg-glacier text-navy border border-slateborder text-xs font-semibold">Voyages</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 italic border-t border-slateborder pt-3">
+                        Références académiques et professionnelles disponibles sur demande.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bloc Contact Principal Bleu Marine #0B2046 -->
+            <div class="bg-navy text-white rounded-[2rem] overflow-hidden shadow-xl border border-steel/30 reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <div class="lg:col-span-5 bg-navy-light p-8 sm:p-10 flex flex-col justify-between space-y-6 border-b lg:border-b-0 lg:border-r border-white/10">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-steel-pale text-xs font-bold uppercase tracking-wider mb-3">
+                                06 • Contact Direct
+                            </span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+                                Discutons de vos projets urbains et d'infrastructures
+                            </h2>
+                            <p class="text-sm text-steel-pale mt-3 leading-relaxed">
+                                Basé à Paris, je suis à votre disposition pour échanger autour de vos enjeux en mobilité urbaine, SIG, hydraulique et génie civil.
+                            </p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <button onclick="copyText('delhadjamadou03@gmail.com', 'Email copié : delhadjamadou03@gmail.com')" class="w-full p-3.5 rounded-2xl bg-navy/70 hover:bg-navy border border-white/15 flex items-center justify-between text-left transition-colors cursor-pointer">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <i data-lucide="mail" class="w-4 h-4 text-steel-pale shrink-0"></i>
+                                    <span class="text-xs sm:text-sm font-semibold truncate">delhadjamadou03@gmail.com</span>
+                                </div>
+                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 text-[11px] font-bold text-steel-pale shrink-0">
+                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                    <span>Copier</span>
+                                </span>
+                            </button>
+
+                            <button onclick="copyText('+33 7 44 19 30 66', 'Numéro copié : +33 7 44 19 30 66')" class="w-full p-3.5 rounded-2xl bg-navy/70 hover:bg-navy border border-white/15 flex items-center justify-between text-left transition-colors cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="phone" class="w-4 h-4 text-steel-pale shrink-0"></i>
+                                    <span class="text-xs sm:text-sm font-semibold">+33 7 44 19 30 66</span>
+                                </div>
+                                <i data-lucide="copy" class="w-4 h-4 text-steel-pale shrink-0"></i>
+                            </button>
+
+                            <div class="p-3.5 rounded-2xl bg-navy/70 border border-white/15 flex items-center gap-3">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-steel-pale shrink-0"></i>
+                                <span class="text-xs sm:text-sm font-semibold">Paris, France</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulaire interactif -->
+                    <div class="lg:col-span-7 p-8 sm:p-10 no-print">
+                        <h3 class="font-display text-xl font-bold text-white mb-1">Envoyer un message</h3>
+                        <p class="text-xs sm:text-sm text-steel-pale mb-6">Votre message s'ouvrira directement prêt à l'envoi dans votre messagerie.</p>
+
+                        <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-steel-pale uppercase tracking-wider mb-1.5">Votre nom / Structure</label>
+                                    <input type="text" id="contact-name" required placeholder="Ex. Camille Martin — Setec" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-steel-pale">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-steel-pale uppercase tracking-wider mb-1.5">Votre email</label>
+                                    <input type="email" id="contact-email" required placeholder="camille@entreprise.fr" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-steel-pale">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-steel-pale uppercase tracking-wider mb-1.5">Sujet</label>
+                                <select id="contact-subject" class="w-full px-4 py-3 rounded-xl bg-navy-light border border-white/15 text-sm text-white focus:outline-none focus:ring-2 focus:ring-steel-pale">
+                                    <option value="Opportunité Stage / Alternance Génie Urbain & Mobilité">Opportunité Stage / Alternance Génie Urbain & Mobilité</option>
+                                    <option value="Demande de rapports complets (EIVP / EPT)">Demande de rapports complets (EIVP / EPT)</option>
+                                    <option value="Échange autour d'un projet d'infrastructures">Échange autour d'un projet d'infrastructures</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-steel-pale uppercase tracking-wider mb-1.5">Message</label>
+                                <textarea id="contact-message" rows="3" required placeholder="Bonjour El Hadj Amadou,..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-steel-pale resize-none"></textarea>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                                <button type="button" onclick="downloadVCard()" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-steel-pale text-xs font-semibold transition-colors cursor-pointer">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    <span>Fiche contact (.vcf)</span>
+                                </button>
+                                <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-steel-pale text-navy font-bold text-sm shadow-md transition-all cursor-pointer">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                    <span>Envoyer le message</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PIED DE PAGE -->
+    <footer class="bg-white border-t border-slateborder py-6">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+            <span class="font-display font-bold text-navy">El Hadj Amadou Diallo • Ingénieur Génie Civil & Master 1 Génie Urbain</span>
+            <span>Paris, France • © 2026</span>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE DÉTAILLÉE D'UN PROJET (3 ONGLETS + NAVIGATION PRÉC/SUIV)        -->
+    <!-- ===================================================================== -->
+    <div id="academic-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-navy/80 backdrop-blur-xs no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slateborder overflow-hidden">
+            
+            <!-- En-tête fixe -->
+            <div class="p-6 sm:p-7 bg-glacier border-b border-slateborder flex items-start justify-between gap-4 shrink-0">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span id="acad-modal-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-navy text-white"></span>
+                        <span id="acad-modal-year" class="px-3 py-1 rounded-full text-xs font-bold bg-steel-pale text-navy"></span>
+                    </div>
+                    <h3 id="acad-modal-title" class="font-display text-xl sm:text-2xl font-extrabold text-navy leading-snug"></h3>
+                    <p id="acad-modal-role" class="text-xs sm:text-sm font-bold text-steel mt-1"></p>
+                </div>
+                <button onclick="closeAcademicModal()" class="p-2.5 rounded-xl bg-white hover:bg-steel-pale/60 border border-slateborder text-navy transition-colors cursor-pointer shrink-0" aria-label="Fermer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 3 Onglets exigés -->
+            <div class="px-6 sm:px-7 pt-3 bg-white border-b border-slateborder flex flex-wrap gap-2 shrink-0">
+                <button onclick="switchModalTab('etude')" data-mtab="etude" class="modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-navy text-navy bg-glacier cursor-pointer">
+                    1. Synthèse & Méthodologie
+                </button>
+                <button onclick="switchModalTab('resultats')" data-mtab="resultats" class="modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy cursor-pointer">
+                    2. Résultats Chiffrés & Livrables
+                </button>
+                <button onclick="switchModalTab('rapport')" data-mtab="rapport" class="modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy cursor-pointer">
+                    3. Rapport PDF & Compétences
+                </button>
+            </div>
+
+            <!-- Contenu défilant -->
+            <div id="acad-modal-body" class="p-6 sm:p-8 overflow-y-auto modal-scroll flex-1 space-y-6"></div>
+
+            <!-- Pied de modale : Précédent / Suivant + CTA PDF -->
+            <div class="p-4 sm:px-7 bg-glacier border-t border-slateborder flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2">
+                    <button onclick="navigateAcademicModal(-1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-steel-pale/60 border border-slateborder text-navy text-xs font-bold transition-colors cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4 text-steel"></i>
+                        <span>Précédent</span>
+                    </button>
+                    <span id="acad-modal-counter" class="text-xs font-mono font-bold text-steel px-1">1 / 8</span>
+                    <button onclick="navigateAcademicModal(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-steel-pale/60 border border-slateborder text-navy text-xs font-bold transition-colors cursor-pointer">
+                        <span>Suivant</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-steel"></i>
+                    </button>
+                </div>
+
+                <div id="acad-modal-footer-cta"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE POUR LIER UN RAPPORT PDF OU AJOUTER UN PROJET                   -->
+    <!-- ===================================================================== -->
+    <div id="add-project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy/80 backdrop-blur-xs no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto modal-scroll shadow-2xl border border-slateborder p-6 sm:p-8 relative">
+            <button onclick="closeAddProjectModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-glacier hover:bg-steel-pale text-navy cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <span class="inline-block px-3 py-1 rounded-full bg-navy text-white text-xs font-bold mb-2">Gestion des Rapports & Projets</span>
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-navy">Lier un rapport PDF ou ajouter un projet</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-6">
+                Collez le lien Google Drive / PDF de votre rapport pour permettre aux visiteurs de le consulter directement depuis la fiche projet.
+            </p>
+
+            <!-- Associer un lien PDF à l'un des 8 projets -->
+            <div class="p-4 rounded-2xl bg-glacier border border-slateborder mb-6 space-y-3">
+                <h4 class="font-display font-bold text-sm text-navy flex items-center gap-2">
+                    <i data-lucide="link" class="w-4 h-4 text-steel"></i>
+                    <span>Associer un lien PDF à un projet existant</span>
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <select id="link-existing-select" class="sm:col-span-5 px-3 py-2.5 rounded-xl bg-white border border-slateborder text-xs font-semibold text-navy"></select>
+                    <input type="url" id="link-existing-url" placeholder="https://drive.google.com/file/d/..." class="sm:col-span-5 px-3 py-2.5 rounded-xl bg-white border border-slateborder text-xs text-navy">
+                    <button type="button" onclick="saveExistingProjectLink()" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold cursor-pointer">
+                        Lier
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ajouter un projet supplémentaire -->
+            <form onsubmit="handleAddNewProject(event)" class="space-y-4">
+                <h4 class="font-display font-bold text-sm text-navy border-b border-slateborder pb-2">Ou créer une nouvelle fiche projet</h4>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-navy mb-1">Titre du projet *</label>
+                        <input type="text" id="new-proj-title" required placeholder="Ex. Dimensionnement d'un ouvrage d'art" class="w-full px-3.5 py-2.5 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-navy mb-1">Catégorie *</label>
+                        <select id="new-proj-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm font-semibold">
+                            <option value="genie-urbain">Génie Urbain & Risques</option>
+                            <option value="hydraulique">Hydraulique & Eau</option>
+                            <option value="sig">SIG & Photogrammétrie</option>
+                            <option value="structures">Structures & MEF</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-navy mb-1">Contexte & Année *</label>
+                        <input type="text" id="new-proj-context" required placeholder="Projet académique — EIVP / EPT (2025-2026)" class="w-full px-3.5 py-2.5 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-navy mb-1">Outils & Normes *</label>
+                        <input type="text" id="new-proj-tools" required placeholder="QGIS, Python, Eurocode 2" class="w-full px-3.5 py-2.5 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Résumé technique & résultats clés *</label>
+                    <textarea id="new-proj-summary" rows="3" required placeholder="Décrivez la méthodologie, les calculs et les livrables..." class="w-full px-3.5 py-2.5 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-navy mb-1">Lien vers le rapport PDF (optionnel)</label>
+                    <input type="url" id="new-proj-pdf" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddProjectModal()" class="px-4 py-2.5 rounded-xl bg-glacier text-navy text-xs font-bold cursor-pointer">Annuler</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold cursor-pointer">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DONNÉES COMPLÈTES DES 8 PROJETS ACADÉMIQUES & TECHNIQUES (EIVP & EPT)
+        // =========================================================================
+        const defaultAcademicProjects = [
+            {
+                id: 'cite-soleil-haiti',
+                category: 'genie-urbain',
+                categoryLabel: 'Génie Urbain & Risques',
+                year: '2025–2026',
+                title: 'Génie Urbain — Analyse de la vulnérabilité urbaine de Cité Soleil (Haïti)',
+                context: 'Projet académique — École des Ingénieurs de la Ville de Paris (EIVP)',
+                role: 'Co-auteur — diagnostic territorial, analyse des risques et propositions d\'aménagement résilient',
+                tools: ['Diagnostic territorial', 'Analyse multi-aléas', 'VRD', 'ONU-Habitat / PPAB', 'UNICEF WASH'],
+                shortSummary: 'Analyse de la vulnérabilité urbaine de Cité Soleil (Port-au-Prince, Haïti, ~265 000 hab. sur 21,81 km², densité 12 000 hab./km²) : genèse historique, diagnostic VRD, exposition multi-aléas et pistes d\'aménagement résilient issues des cadres programmatiques de l\'ONU.',
+                kpis: [
+                    { label: 'Population estimée', value: '~265 000 hab.' },
+                    { label: 'Superficie du site', value: '21,81 km²' },
+                    { label: 'Densité urbaine', value: '12 000 hab/km²' },
+                    { label: 'Kiosques d\'eau réhabilités', value: '37 / 53' }
+                ],
+                axes: [
+                    {
+                        title: '1. Contexte et genèse historique',
+                        content: 'Évolution du quartier depuis les premiers logements (1958) jusqu\'à la chute de Duvalier (1986), en passant par les incendies de La Saline et du marché central, l\'urbanisation anarchique liée à l\'exode rural et aux zones franches (SONAPI), ainsi que les facteurs structurels (dette d\'indépendance, instabilité politique chronique, absence de planification urbaine).'
+                    },
+                    {
+                        title: '2. Diagnostic urbain et défaillances des VRD',
+                        content: 'Absence de hiérarchie viaire couplée à une densité extrême générant un enclavement structurel ; habitat précaire (tôle, sanitaires de fortune, promiscuité) ; défaillances des VRD (37 kiosques d\'eau réhabilités sur 53, assainissement à ciel ouvert, gestion des déchets par ONG, électrification solaire ponctuelle).'
+                    },
+                    {
+                        title: '3. Analyse des risques multi-aléas',
+                        content: 'Exposition multi-aléas du site : inondations (zone basse côtière, canaux obstrués), tempêtes et cyclones (climat caribéen), séismes (bâti non parasismique situé à cheval sur deux failles) et incendies (matériaux combustibles et branchements électriques informels).'
+                    },
+                    {
+                        title: '4. Économie locale, gouvernance et pistes de solutions onusiennes',
+                        content: 'Analyse des moyens de subsistance (commerce informel, pêche), cartographie des territoires de gangs (Nord-G9, Sud-G9, Gpép) et mobilisation de cadres officiels : ONU-Habitat (PPAB/PSUP, Profils Urbains d\'Haïti), OIM (PREPEP / HSI), MINUJUSTH (RVC), MINUSTAH (« Clean Blocks »), Banque mondiale (PRODEPUR) et UNICEF (réponse WASH d\'urgence).'
+                    }
+                ],
+                skills: [
+                    'Diagnostic urbain multi-critères et lecture historique/spatiale d\'un quartier précaire',
+                    'Analyse multi-aléas (inondation, cyclone, séisme, incendie) et évaluation de la vulnérabilité',
+                    'Analyse des VRD, de l\'eau, de l\'assainissement et de l\'électrification en contexte informel',
+                    'Urbanisme résilient et inclusif : mobilisation de cadres programmatiques onusiens (ONU-Habitat, OIM, UNICEF, Banque mondiale)'
+                ],
+                deliverables: 'Rapport d\'analyse territoriale et urbaine complet : genèse historique, diagnostic VRD, cartographie multi-aléas et gouvernance, et propositions d\'aménagement résilient.',
+                pdfUrl: 'rapports/cite-soleil.pdf',
+                thumbnailUrl: 'images/cite-soleil.jpg'
+            },
+            {
+                id: 'eaux-pluviales-villiers',
+                category: 'hydraulique',
+                categoryLabel: 'Hydraulique & Eau',
+                year: '2025–2026',
+                title: 'Gestion Alternative des Eaux Pluviales — Étude comparative Parapluie / IA (Villiers-sur-Marne, 94)',
+                context: 'Projet académique — École des Ingénieurs de la Ville de Paris (EIVP)',
+                role: 'Dimensionnement sous Parapluie, analyse comparative avec l\'IA, évaluation critique des deux approches',
+                tools: ['Logiciel Parapluie', 'PLU Villiers-sur-Marne', 'Infoterre (BRGM)', 'Analyse assistée par IA'],
+                shortSummary: 'Dimensionnement sous Parapluie d\'une filière de gestion alternative des eaux pluviales à Villiers-sur-Marne (10 983 m², sol argileux, débit de fuite limité à 5 L/s/ha pour T = 10 ans : toiture végétalisée 163,4 m³ + noue stockante 766,9 m³ = 930,3 m³) et étude comparative critique avec l\'IA.',
+                kpis: [
+                    { label: 'Surface du site (imperm.)', value: '10 983 m² (8 783 m²)' },
+                    { label: 'Volume total stockable', value: '930,3 m³' },
+                    { label: 'Toiture + Noue stockante', value: '163,4 + 766,9 m³' },
+                    { label: 'Débit de fuite / Restitution', value: '5 L/s/ha · 0,5 L/s' }
+                ],
+                axes: [
+                    {
+                        title: '1. Contexte géotechnique et contraintes réglementaires',
+                        content: 'Site fortement imperméabilisé (10 983 m², dont 8 783 m² bâtis et aménagés) sur sol argileux peu perméable (argile sableuse à meulière jusqu\'à 4 m, argile verte massive jusqu\'à 10,4 m d\'après Infoterre) et nappe peu profonde (eau observée à 2,20 m). Contrainte PLU / départementale : débit de fuite limité à 5 L/s/ha pour une pluie de période de retour T = 10 ans.'
+                    },
+                    {
+                        title: '2. Démarche et dimensionnement sous Parapluie',
+                        content: 'Exclusion raisonnée des ouvrages infiltrants (argile gonflante, nappe proche), puis dimensionnement de deux ouvrages en série : toiture végétalisée régulée en amont (2 609 m² reçus, 163,4 m³ stockables) et noue stockante étanche en aval (8 374 m² reçus, 766,9 m³ stockables, 107 m × 8 m × 1,28 m), soit 930,3 m³ au total avec un débit de restitution de 0,5 L/s.'
+                    },
+                    {
+                        title: '3. Soumission du contexte à l\'IA et comparaison',
+                        content: 'Soumission des mêmes paramètres (surfaces, géotechnique, profondeur de nappe, débit de fuite, période de retour) à une IA : convergence complète sur la logique de choix des ouvrages (exclusion de l\'infiltration et rétention en série toiture stockante + noue étanche).'
+                    },
+                    {
+                        title: '4. Évaluation critique de la complémentarité Parapluie / IA',
+                        content: 'Convergence sur les principes de dimensionnement mais différences résiduelles sur les hypothèses de calcul, le détail des vérifications réglementaires et la traçabilité : l\'IA constitue un outil pertinent d\'aide à l\'analyse et à la justification, tandis que Parapluie reste la référence pour le dimensionnement chiffré et la conformité.'
+                    }
+                ],
+                skills: [
+                    'Hydrologie urbaine : gestion à la source, rétention/restitution à débit régulé, pluie de projet (T = 10 ans)',
+                    'Dimensionnement d\'ouvrages alternatifs sous Parapluie : toitures végétalisées régulées et noues étanches',
+                    'Exploitation réglementaire et géotechnique (PLU de Villiers-sur-Marne, données de forage Infoterre)',
+                    'Analyse comparative critique entre logiciel métier (Parapluie) et intelligence artificielle'
+                ],
+                deliverables: 'Dimensionnement complet sous Parapluie (930,3 m³ stockables), dimensionnement équivalent produit par l\'IA et étude comparative critique des deux approches.',
+                pdfUrl: 'rapports/villiers-parapluie.pdf',
+                thumbnailUrl: 'images/villiers-parapluie.jpg'
+            },
+            {
+                id: 'hydraulique-tivaouane',
+                category: 'hydraulique',
+                categoryLabel: 'Hydraulique & Eau',
+                year: '2024–2025',
+                title: 'Hydraulique Urbaine — Dimensionnement des réseaux d\'eau du centre-ville de Tivaouane',
+                context: 'Projet académique — DIC 2 Génie Civil, École Polytechnique de Thiès (2024-2025)',
+                role: 'Co-auteur — dimensionnement complet des trois réseaux (AEP, EU, EP)',
+                tools: ['Porteau', 'EPANET', 'Python (Newton-Raphson)', 'Hardy Cross', 'Global Mapper', 'Hydraulic Toolbox'],
+                shortSummary: 'Dimensionnement intégré des réseaux d\'eau potable (AEP), d\'eaux usées (EU) et d\'eaux pluviales (EP) d\'une zone centrale de 129 ha de Tivaouane (projection 27 200 hab. en 2050) : château d\'eau de 1 683,94 m³, résolution maillée croisée (Hardy Cross / Porteau / EPANET / Python), raccordement STEP et devis global.',
+                kpis: [
+                    { label: 'Zone & Population 2050', value: '129 ha · 27 200 hab.' },
+                    { label: 'Volume utile château d\'eau', value: '1 683,94 m³ (H=27 m)' },
+                    { label: 'Débit dimensionnement AEP', value: '77,96 L/s' },
+                    { label: 'Réserve incendie / totale', value: '17 L/s · 31,01 L/s' }
+                ],
+                axes: [
+                    {
+                        title: '1. Zonage et estimation des besoins à l\'horizon 2050',
+                        content: 'Découpage de la zone centrale de 129 ha en 5 mailles sous Google Earth, recensement des habitations et équipements, projection démographique par croissance géométrique (13 185 hab. en 2025 → 27 200 hab. en 2050) et estimation des besoins journaliers.'
+                    },
+                    {
+                        title: '2. Dimensionnement du château d\'eau',
+                        content: 'Calcul des réserves (équilibre RE, incendie RI à 17 L/s pendant 2 h, rupture d\'usine et panne RU/RP), réserve totale maximale de 31,01 L/s, débit de dimensionnement de 77,96 L/s, volume utile de 1 683,94 m³, hauteur de surélévation de 27 m (pression min. 1,4 bar) et cuve cylindrique de 19 m de diamètre sur 6 m de hauteur utile.'
+                    },
+                    {
+                        title: '3. Réseau AEP maillé (validation croisée 4 méthodes)',
+                        content: 'Répartition des consommations nodales, calcul manuel par la méthode de Hardy Cross, puis simulation et validation croisée sous Porteau, EPANET et un solveur Python implémentant la méthode de Newton-Raphson.'
+                    },
+                    {
+                        title: '4. Réseaux EU / EP et devis quantitatif estimatif',
+                        content: 'Dimensionnement des collecteurs EU, profils en long et raccordement à la station d\'épuration de Pambal ; délimitation des bassins versants sous Global Mapper, méthode rationnelle et dimensionnement des canaux EP sous Hydraulic Toolbox ; chiffrage global des trois réseaux.'
+                    }
+                ],
+                skills: [
+                    'Hydraulique urbaine : estimation des besoins, dimensionnement de châteaux d\'eau et débits de pointe',
+                    'Résolution de réseaux maillés : Hardy Cross, Newton-Raphson (Python), Porteau et EPANET',
+                    'Assainissement EU & EP : profils en long, méthode rationnelle, Global Mapper et Hydraulic Toolbox',
+                    'Économie de projet : devis quantitatif et estimatif des trois réseaux et devis global'
+                ],
+                deliverables: 'Rapport technique complet : zonage et besoins 2050, château d\'eau, réseau AEP (Hardy Cross + Porteau/EPANET/Python), réseaux EU et EP, et devis global.',
+                pdfUrl: 'rapports/tivaouane.pdf',
+                thumbnailUrl: 'images/tivaouane.jpg'
+            },
+            {
+                id: 'sig-thies',
+                category: 'sig',
+                categoryLabel: 'SIG & Photogrammétrie',
+                year: '2025–2026',
+                title: 'SIG — Analyse spatiale et territoriale du département de Thiès',
+                context: 'Projet académique — DIC 3 Génie Civil, École Polytechnique de Thiès (2025-2026)',
+                role: 'Auteur et analyste SIG (traitements, analyses, cartographie)',
+                tools: ['QGIS 3.x', 'GRASS GIS (r.watershed)', 'WGS 84 / UTM 28N', 'Copernicus / WorldPop / OSM'],
+                shortSummary: 'Analyse spatiale multi-thématique du département de Thiès (Copernicus Land Cover, OSM, WorldPop, MNT SRTM 30 m) : occupation du sol 2015-2019, réseau routier et enclavement (tampon 500 m), croissance démographique 2020-2024 (+2,5 %/an), hydrographie GRASS GIS et accès aux services publics.',
+                kpis: [
+                    { label: 'Croissance démographique', value: '815k → 896,5k (+2,5%/an)' },
+                    { label: 'Zone tampon enclavement', value: '500 m (Différence)' },
+                    { label: 'Résolution MNT drainage', value: 'SRTM 30 m (D8)' },
+                    { label: 'Cartes thématiques', value: '8 cartes produites' }
+                ],
+                axes: [
+                    {
+                        title: '1. Occupation du sol et étalement urbain (2015–2019)',
+                        content: 'Vectorisation et reclassification des rasters Copernicus Global Land Cover via expressions CASE/WHEN, analyse comparative des mutations (+175 % zones humides, −50 % plans d\'eau) et évaluation critique de la résolution de 100 m.'
+                    },
+                    {
+                        title: '2. Réseau routier et accessibilité territoriale',
+                        content: 'Découpage et reclassification du réseau OpenStreetMap selon la nomenclature sénégalaise (nationale, régionale, urbaine, pistes), calcul des linéaires et identification des zones enclavées par zone tampon de 500 m et outil Différence.'
+                    },
+                    {
+                        title: '3. Démographie, densité et accès aux services publics',
+                        content: 'Traitement des rasters WorldPop 2020–2024 en 5 classes de densité, calcul de la croissance démographique par soustraction raster (≈ 815 000 → 896 500 hab., +2,5 %/an) et analyse de desserte en santé et éducation.'
+                    },
+                    {
+                        title: '4. Extraction hydrographique sous GRASS GIS',
+                        content: 'Extraction automatique du réseau de drainage depuis le MNT SRTM 30 m via GRASS GIS (r.watershed, algorithme D8), vectorisation, hiérarchisation en trois ordres et enrichissement OSM.'
+                    }
+                ],
+                skills: [
+                    'Traitement raster & vectoriel sous QGIS 3.x et GRASS GIS (reclassification, polygonisation, algorithme D8)',
+                    'Analyse attributaire avancée : expressions CASE/WHEN, jointures spatiales, zones tampons et différences',
+                    'Analyses comparatives multi-dates (occupation du sol et dynamique démographique)',
+                    'Cartographie thématique : mise en page rigoureuse de 8 cartes avec légendes, échelles et projections UTM 28N'
+                ],
+                deliverables: '8 cartes thématiques complètes : occupation du sol 2015 et 2019, réseau routier, accessibilité routière, densité 2024, croissance 2020-2024, réseau hydrographique et services publics.',
+                pdfUrl: 'rapports/sig-thies.pdf',
+                thumbnailUrl: 'images/sig-thies.jpg'
+            },
+            {
+                id: 'barrage-ndiayene-lour',
+                category: 'hydraulique',
+                categoryLabel: 'Hydraulique & Eau',
+                year: '2025–2026',
+                title: 'Structures Hydrauliques — Barrage de rétention de Ndiayène Lour',
+                context: 'Projet académique — 5e année Génie Civil, École Polytechnique de Thiès (2025-2026)',
+                role: 'Co-auteur — étude hydrologique, dimensionnement et analyse de stabilité',
+                tools: ['QGIS (MNT SRTM 30 m)', 'ORSTOM / CIEH / Gumbel', 'X0 EIER/CIEH', 'Bazin / Molitor', 'Kozeny & Fellenius'],
+                shortSummary: 'Dimensionnement complet d\'un barrage en terre compactée dans la vallée de Ndiayène Lour (région de Kaffrine, bassin de 392,49 km²) : crue centennale Q100 = 353,47 m³/s, digue H = 9,13 m, seuil déversant de 180 m, stabilité Fellenius, retenue de 2,011 Mm³ (145 ha irrigables) et estimation à 229 M FCFA.',
+                kpis: [
+                    { label: 'Bassin versant / Crue Q100', value: '392,49 km² · 353,47 m³/s' },
+                    { label: 'Digue (Hauteur × Crête)', value: '9,13 m × 214,84 m' },
+                    { label: 'Volume retenue / Irrigable', value: '2,011 Mm³ · ~145 ha' },
+                    { label: 'Coût total estimé', value: '229 M FCFA (~349 k€)' }
+                ],
+                axes: [
+                    {
+                        title: '1. Bassin versant et hydrologie (ORSTOM, CIEH, Gumbel)',
+                        content: 'Délimitation sous QGIS (392,49 km², Kc = 1,78), correction de pente Igcorr, ajustement pluviométrique de Gumbel (R² = 0,974), crue décennale ORSTOM/CIEH (Q10 = 85,18 m³/s, écart 1,1 %), crue centennale Q100 = 353,47 m³/s et laminage X0 EIER/CIEH (β = 94,67 %, PHE à 35,00 m NGT).'
+                    },
+                    {
+                        title: '2. Dimensionnement de la digue homogène en terre',
+                        content: 'Digue homogène compactée de 9,13 m de hauteur et 214,84 m de longueur en crête, largeur en crête de 5 m (Knapen), talus 2H:1V, revanche de 2,135 m (Molitor et Gaillard, fetch 19,87 km, vent 80 km/h) et PEN à 34,00 m NGT.'
+                    },
+                    {
+                        title: '3. Évacuateur de crue et dissipation d\'énergie',
+                        content: 'Seuil déversant de 180 m (formule de Bazin, charge 1,006 m), coursier en gradins de gabion sur le talus aval avec déflecteurs en béton, bassin de dissipation (nappe noyée, Fr = 4,21) et enrochements D50 = 0,20 m.'
+                    },
+                    {
+                        title: '4. Infiltrations, stabilité et bilan économique',
+                        content: 'Étude des infiltrations par la théorie de Kozeny, dispositif de drainage et clé d\'ancrage, vérification de stabilité des talus par la méthode de Fellenius, courbe H-V-S (2,011 Mm³, 96,70 ha inondés, 145 ha irrigables) et devis estimatif de 229 millions FCFA.'
+                    }
+                ],
+                skills: [
+                    'Hydrologie d\'Afrique de l\'Ouest (ORSTOM, CIEH), statistique de Gumbel et laminage de crues',
+                    'Hydraulique des ouvrages : seuils déversants (Bazin), coursiers en gradins, revanche (Molitor/Gaillard)',
+                    'Géotechnique des barrages en terre : infiltrations (Kozeny) et stabilité des talus (Fellenius)',
+                    'Analyse morphométrique sous QGIS et évaluation économique de projet hydraulique'
+                ],
+                deliverables: 'Rapport technique complet en 11 chapitres : hydrologie, dimensionnement de la digue et de l\'évacuateur, infiltrations, stabilité, courbe H-V-S et chiffrage.',
+                pdfUrl: 'rapports/barrage-ndiayene.pdf',
+                thumbnailUrl: 'images/barrage-ndiayene.jpg'
+            },
+            {
+                id: 'anc-famille-diop',
+                category: 'hydraulique',
+                categoryLabel: 'Hydraulique & Eau',
+                year: '2025–2026',
+                title: 'Traitement des Eaux & Assainissement — Filière ANC (Famille DIOP)',
+                context: 'Projet académique — DIC 3 Génie Civil, École Polytechnique de Thiès (2025-2026)',
+                role: 'Co-auteur — conception et dimensionnement complet de la filière ANC',
+                tools: ['Dimensionnement hydraulique', 'Pédologie / Perméabilité', 'Génie Civil', 'DQE'],
+                shortSummary: 'Conception et dimensionnement d\'une filière complète d\'assainissement non collectif pour 14 habitants en sol sableux (K = 60 mm/h) : bac dégraisseur de 500 L, fosse toutes eaux de 6,50 m³, lit d\'épandage à faible profondeur de 128 m² (5 drains), schéma de principe, entretien et devis estimatif.',
+                kpis: [
+                    { label: 'Charge & Débit eaux usées', value: '14 hab. · 2 100 L/j' },
+                    { label: 'Fosse Toutes Eaux (FTE)', value: '6,50 m³ (3,4×1,3×1,5 m)' },
+                    { label: 'Bac dégraisseur', value: '500 L (vidange 15 cm)' },
+                    { label: 'Lit d\'épandage adopte', value: '128 m² (16 × 8 m)' }
+                ],
+                axes: [
+                    {
+                        title: '1. Diagnostic pédologique et choix de la filière',
+                        content: 'Analyse du terrain (sol sableux K = 60 mm/h, nappe absente jusqu\'à 1,50 m, pente 1,5 %, surface > 200 m²) : exclusion des tranchées d\'infiltration classiques (mauvaise tenue des parois sableuses) au profit d\'un lit d\'épandage à faible profondeur.'
+                    },
+                    {
+                        title: '2. Dimensionnement du prétraitement (Bac dégraisseur & FTE)',
+                        content: 'Débit journalier Q = 2 100 L/j (200 L/j/hab, rejet 75 %). Bac dégraisseur de 500 L et Fosse Toutes Eaux (FTE) de 6,50 m³ (comparaison débit affluent 6,30 m³ et accumulation des boues 5,04 m³), deux compartiments 2/3–1/3 (3,40 × 1,30 × 1,50 m) et ventilation.'
+                    },
+                    {
+                        title: '3. Dimensionnement du lit d\'épandage',
+                        content: 'Surface minimale de 120 m² (NPP = 8 pièces principales), surface adoptée de 128 m² (16 × 8 m), 5 tuyaux d\'épandage espacés de 1,0 à 1,5 m, massif multicouche (gravier 10/40, géotextile, terre végétale).'
+                    },
+                    {
+                        title: '4. Schéma d\'implantation, entretien et DQE',
+                        content: 'Schéma fonctionnel complet (collecte → dégraissage → prétraitement → infiltration), distances réglementaires d\'implantation, programme de maintenance et devis quantitatif et estimatif détaillé.'
+                    }
+                ],
+                skills: [
+                    'Conception de filières d\'assainissement non collectif (ANC) selon les contraintes pédologiques',
+                    'Dimensionnement hydraulique et géométrique (FTE, bac dégraisseur, lit d\'épandage)',
+                    'Prescriptions de mise en œuvre génie civil, étanchéité, distances réglementaires et maintenance',
+                    'Établissement de devis quantitatifs et estimatifs (DQE)'
+                ],
+                deliverables: 'Rapport technique complet : justification de filière, notes de calcul (FTE, bac dégraisseur, lit d\'épandage), schéma de principe, plan d\'entretien et DQE.',
+                pdfUrl: 'rapports/anc-diop.pdf',
+                thumbnailUrl: 'images/anc-diop.jpg'
+            },
+            {
+                id: 'photogrammetrie-goree',
+                category: 'sig',
+                categoryLabel: 'SIG & Photogrammétrie',
+                year: '2025–2026',
+                title: 'Photogrammétrie — Analyse et modélisation 3D de l\'île de Gorée',
+                context: 'Projet académique — Groupe 4, École Polytechnique de Thiès (2025-2026)',
+                role: 'Co-auteur — acquisition, traitement photogrammétrique et analyse spatiale',
+                tools: ['Drone UAV', 'Agisoft Metashape', 'QGIS', 'GeoTIFF / MNE'],
+                shortSummary: 'Reconstruction 3D par drone de l\'île de Gorée (patrimoine mondial UNESCO) sous Agisoft Metashape et QGIS : nuage de points dense, maillage 3D texturé, orthomosaïque GeoTIFF, MNE (−57,2 m à 80,5 m), courbes de niveau, carte d\'occupation du sol et applications en génie civil et conservation du patrimoine.',
+                kpis: [
+                    { label: 'Site étudié', value: 'Île de Gorée (UNESCO)' },
+                    { label: 'Plage altimétrique MNE', value: '−57,2 m à +80,5 m' },
+                    { label: 'Livrables 3D / SIG', value: 'Maillage, Ortho, MNE' },
+                    { label: 'Perspectives', value: 'Suivi diachronique / BIM' }
+                ],
+                axes: [
+                    {
+                        title: '1. Acquisition drone et pipeline Agisoft Metashape',
+                        content: 'Mission de relevé aérien par drone (07/09/2024), filtrage qualité des clichés, alignement haute précision, génération d\'un nuage de points dense, maillage et modèle 3D texturé (masquage de la mer), orthomosaïque et MNE exportés en GeoTIFF.'
+                    },
+                    {
+                        title: '2. Analyse topographique et occupation du sol sous QGIS',
+                        content: 'Extraction des courbes de niveau depuis le MNE (plage de −57,2 m à 80,5 m), export vers QGIS et digitalisation complète de l\'occupation du sol (bâti, voiries, végétation, espaces publics, monuments).'
+                    },
+                    {
+                        title: '3. Applications en génie civil et aménagement côtier',
+                        content: 'Exploitation du MNE pour l\'étude des pentes, zones d\'érosion, drainage pluvial et protection côtière, et du modèle 3D pour l\'insertion de projets urbains.'
+                    },
+                    {
+                        title: '4. Conservation du patrimoine et perspectives BIM / LiDAR',
+                        content: 'Inspection haute résolution des toitures (tuiles manquantes, fissures), archivage numérique 3D, suivi diachronique par superposition de modèles et recommandations d\'intégration LiDAR et BIM.'
+                    }
+                ],
+                skills: [
+                    'Traitement photogrammétrique complet sous Agisoft Metashape (nuage dense, maillage 3D, orthophoto, MNE)',
+                    'Digitalisation et cartographie thématique de l\'occupation du sol sous QGIS',
+                    'Diagnostic patrimonial des toitures et analyse des risques côtiers / drainage',
+                    'Approche critique (absence de GCP) et recommandations d\'intégration LiDAR / BIM'
+                ],
+                deliverables: 'Modèle 3D texturé de l\'île de Gorée, orthomosaïque géoréférencée, MNE, courbes de niveau, carte d\'occupation du sol et rapport technique.',
+                pdfUrl: 'rapports/goree-3d.pdf',
+                thumbnailUrl: 'images/goree-3d.jpg'
+            },
+            {
+                id: 'crochet-grue-ansys',
+                category: 'structures',
+                categoryLabel: 'Structures & MEF',
+                year: '2024–2025',
+                title: 'Structures 1 — Étude et simulation d\'un crochet de grue par éléments finis',
+                context: 'Projet académique — DIC 2 Génie Civil, École Polytechnique de Thiès (2024-2025)',
+                role: 'Co-auteur — modélisation, simulation et optimisation',
+                tools: ['ANSYS (MEF)', 'Modélisation CAO', 'ISO 4779 / ISO 7597', 'Standards FEM'],
+                shortSummary: 'Modélisation CAO et simulation par éléments finis sous ANSYS d\'un crochet de sécurité de grue industrielle (capacité 1 à 10 tonnes, normes ISO 4779 / ISO 7597 / FEM) : analyse des contraintes de Von Mises et déformations, étude de convergence du maillage et optimisation géométrique.',
+                kpis: [
+                    { label: 'Capacité nominale', value: '1 à 10 tonnes' },
+                    { label: 'Épaisseur étudiée', value: '20 à 50 mm' },
+                    { label: 'Normes de référence', value: 'ISO 4779 / 7597 / FEM' },
+                    { label: 'Vérification numérique', value: 'Convergence maillage' }
+                ],
+                axes: [
+                    {
+                        title: '1. Analyse mécanique et cadre normatif (ISO / FEM)',
+                        content: 'Identification des sollicitations complexes d\'un crochet de levage (traction, flexion, torsion) et des modes de défaillance (concentrations de contraintes dans l\'intrados, plastification locale, fatigue) selon ISO 4779, ISO 7597 et FEM.'
+                    },
+                    {
+                        title: '2. Modélisation CAO et maillage sous ANSYS',
+                        content: 'Définition des hypothèses matériaux et conditions aux limites, modélisation CAO et génération du maillage éléments finis sous ANSYS.'
+                    },
+                    {
+                        title: '3. Simulation MEF et convergence du maillage',
+                        content: 'Calcul des champs de contraintes équivalentes de Von Mises et des déplacements sous charge maximale, localisation des zones critiques et étude de convergence par raffinement progressif du maillage.'
+                    },
+                    {
+                        title: '4. Optimisation géométrique et recommandations',
+                        content: 'Modification géométrique des zones de concentration de contraintes, comparaison avant/après optimisation (réduction des pics de Von Mises) et recommandations de conception.'
+                    }
+                ],
+                skills: [
+                    'Simulation par éléments finis (MEF) sous ANSYS : maillage, conditions aux limites et chargement',
+                    'Mécanique des structures : contraintes de Von Mises, concentrations de contraintes et fatigue',
+                    'Vérification numérique par étude de convergence du maillage',
+                    'Optimisation structurelle sous exigences normatives (ISO 4779, ISO 7597, FEM)'
+                ],
+                deliverables: 'Rapport complet de simulation MEF : hypothèses, modélisation CAO/maillage, cartes de contraintes Von Mises, convergence et optimisation.',
+                pdfUrl: 'rapports/crochet-ansys.pdf',
+                thumbnailUrl: 'images/crochet-ansys.jpg'
+            }
+        ];
+
+        // =========================================================================
+        // 2. DONNÉES DES COMPÉTENCES & OUTILS (6 PÔLES)
+        // =========================================================================
+        const skillsData = {
+            transport: {
+                title: 'Transports & Mobilité Urbaine',
+                subtitle: 'Planification des réseaux, intermodalité et aide à la décision publique',
+                application: 'Recensement et géoréférencement de 82 terminus de bus à Dakar (surface, domanialité publique/privée, nombre de lignes, rénovations en cours, équipements générateurs de flux dans une zone de chalandise de 15 min, projection démographique horizon 2035) pour la priorisation multicritère des investissements sur 21 terminus, et suivi du corridor BRT de 18,3 km.',
+                items: [
+                    { name: 'Mobilité urbaine & Intermodalité (BRT / TER / Bus)', level: 92, tag: 'Expérience CETUD' },
+                    { name: 'Diagnostic territorial & Analyse des flux', level: 90, tag: '82 terminus' },
+                    { name: 'Infrastructures de transport & Gares urbaines', level: 88, tag: 'Suivi de chantier' },
+                    { name: 'Planification des transports & Analyse multicritère', level: 88, tag: '21 prioritaires' }
+                ]
+            },
+            urbanisme: {
+                title: 'Génie Urbain & Aménagement',
+                subtitle: 'Planification urbaine, VRD, résilience territoriale et gestion des risques',
+                application: 'Master 1 Génie Urbain à l’EIVP : diagnostic multi-critères et résilience urbaine à Cité Soleil (Haïti), exploitation des documents d’urbanisme (PLU) et conception VRD.',
+                items: [
+                    { name: 'Aménagement urbain, VRD & Espaces publics', level: 92, tag: 'Master 1 EIVP' },
+                    { name: 'Diagnostic urbain, documents d’urbanisme (PLU) & réglementation', level: 88, tag: 'Études urbaines' },
+                    { name: 'Gestion des risques urbains & Résilience climatique', level: 90, tag: 'Analyse multi-aléas' },
+                    { name: 'Cadres internationaux d’amélioration urbaine (ONU-Habitat, WASH)', level: 86, tag: 'Projet Cité Soleil' }
+                ]
+            },
+            hydraulique: {
+                title: 'Hydraulique & Gestion de l’Eau',
+                subtitle: 'Réseaux AEP/EU/EP, gestion alternative des eaux pluviales et ouvrages hydrauliques',
+                application: 'Dimensionnement sous Parapluie (Villiers-sur-Marne, 930,3 m³), réseaux AEP/EU/EP de Tivaouane (Porteau/EPANET) et barrage de retenue de Ndiayène Lour (2,011 Mm³).',
+                items: [
+                    { name: 'Gestion alternative des eaux pluviales (Parapluie, noues, toitures)', level: 92, tag: 'EIVP · 94' },
+                    { name: 'Hydraulique urbaine & Réseaux maillés (Porteau, EPANET, Hardy Cross)', level: 92, tag: 'AEP / EU / EP' },
+                    { name: 'Hydrologie & Ouvrages hydrauliques (ORSTOM, CIEH, Bazin, laminage)', level: 90, tag: 'Barrage 2,01 Mm³' },
+                    { name: 'Assainissement non collectif & Traitement des eaux', level: 88, tag: 'Filières ANC' }
+                ]
+            },
+            sig: {
+                title: 'SIG, Photogrammétrie & 3D',
+                subtitle: 'Géomatique, traitement raster/vectoriel, MNT et reconstruction 3D par drone',
+                application: 'Analyse spatiale du département de Thiès (8 cartes thématiques), modélisation 3D par drone de l’île de Gorée sous Agisoft Metashape et délimitation de bassins versants.',
+                items: [
+                    { name: 'QGIS 3.x & GRASS GIS (r.watershed, CASE/WHEN, Atlas)', level: 95, tag: 'Maîtrise avancée' },
+                    { name: 'Agisoft Metashape (Photogrammétrie drone, MNE, maillage 3D)', level: 86, tag: 'Île de Gorée' },
+                    { name: 'ArcGIS, Global Mapper & Google Earth', level: 86, tag: 'Cartographie' },
+                    { name: 'Analyse spatiale, MNT & Accessibilité territoriale', level: 90, tag: 'Géotraitements' }
+                ]
+            },
+            'genie-civil': {
+                title: 'Génie Civil & Construction',
+                subtitle: 'Structures béton armé, conduite de travaux, géotechnique et gestion des marchés',
+                application: 'Suivi de chantier de deux gares urbaines (CETUD), supervision d’un bâtiment R+10 (SOTRACOR, > 40 éléments structurels) et suivi structurel/coûts (SBS Group).',
+                items: [
+                    { name: 'Conduite de travaux, suivi de chantier & protocoles HSE', level: 92, tag: 'Bâtiment R+10 & Gares' },
+                    { name: 'Gestion contractuelle des marchés (DAO, contrats, avenants, DQE)', level: 90, tag: 'Maîtrise d’ouvrage' },
+                    { name: 'Structures béton armé, géotechnique (Fellenius, Kozeny) & plans d’exécution', level: 88, tag: 'Diplôme CTI' },
+                    { name: 'AutoCAD & SketchUp (DAO et modélisation architecturale)', level: 90, tag: 'Conception' }
+                ]
+            },
+            data: {
+                title: 'Data Science & Modélisation',
+                subtitle: 'Analyse de données, calcul scientifique, éléments finis et aide à la décision',
+                application: 'Développement d’applications décisionnelles sous Streamlit au CETUD, solveur Newton-Raphson en Python (réseau AEP de Tivaouane) et simulation par éléments finis sous ANSYS.',
+                items: [
+                    { name: 'Python (Pandas, GeoPandas, calcul numérique, Newton-Raphson)', level: 88, tag: 'Data & Calcul' },
+                    { name: 'Excel (Modélisation multicritère, DQE, suivi financier)', level: 94, tag: 'Avancé' },
+                    { name: 'Streamlit, Plotly & Folium (Applications & dataviz interactive)', level: 86, tag: 'Aide à la décision' },
+                    { name: 'ANSYS (Modélisation par éléments finis, Von Mises, ISO/FEM)', level: 84, tag: 'Simulation MEF' }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 3. ÉTAT GLOBAL & PERSISTANCE LOCALSTORAGE ('ead_profile_photo', 'ead_thumb_<id>', PDF)
+        // =========================================================================
+        let academicProjects = [];
+        let currentAcadFilter = 'all';
+        let activeAcadModalIdx = 0;
+        let activeModalTab = 'etude';
+        let pendingThumbProjectIndex = null;
+
+        function loadStateFromStorage() {
+            // Charger les projets personnalisés et rattacher miniatures 'ead_thumb_<id>' + liens PDF 'ead_pdf_<id>'
+            let customList = [];
+            try {
+                const savedCustom = localStorage.getItem('ead_custom_projects_v4');
+                if (savedCustom) customList = JSON.parse(savedCustom);
+            } catch (e) {}
+
+            academicProjects = [...JSON.parse(JSON.stringify(defaultAcademicProjects)), ...customList];
+
+            academicProjects.forEach(proj => {
+                try {
+                    const savedThumb = localStorage.getItem(`ead_thumb_${proj.id}`);
+                    if (savedThumb) proj.thumbnailUrl = savedThumb;
+                    const savedPdf = localStorage.getItem(`ead_pdf_${proj.id}`);
+                    if (savedPdf) proj.pdfUrl = savedPdf;
+                } catch (e) {}
+            });
+
+            // Charger la photo de profil sous la clé exigée 'ead_profile_photo'
+            try {
+                const savedPhoto = localStorage.getItem('ead_profile_photo');
+                if (savedPhoto) {
+                    applyProfilePhotoToDom(savedPhoto);
+                }
+            } catch (e) {}
+        }
+
+        function applyProfilePhotoToDom(dataUrl) {
+            const imgEl = document.getElementById('profile-photo-img');
+            const fallbackEl = document.getElementById('profile-photo-fallback');
+            const resetBtn = document.getElementById('reset-photo-btn');
+            imgEl.src = dataUrl;
+            imgEl.classList.remove('hidden');
+            fallbackEl.classList.add('hidden');
+            resetBtn.classList.remove('hidden');
+        }
+
+        function handleDefaultProfilePhotoLoad() {
+            const imgEl = document.getElementById('profile-photo-img');
+            const fallbackEl = document.getElementById('profile-photo-fallback');
+            if (imgEl) imgEl.classList.remove('hidden');
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+        }
+
+        function handleDefaultProfilePhotoError() {
+            const imgEl = document.getElementById('profile-photo-img');
+            const fallbackEl = document.getElementById('profile-photo-fallback');
+            if (imgEl && !imgEl.src.startsWith('data:')) {
+                imgEl.classList.add('hidden');
+                if (fallbackEl) fallbackEl.classList.remove('hidden');
+            }
+        }
+
+        // Déclenchement et compression de la photo de profil
+        function triggerPhotoUpload() {
+            const input = document.getElementById('photo-file-input');
+            if (input) input.click();
+        }
+
+        document.getElementById('photo-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 700, 0.85, (dataUrl) => {
+                applyProfilePhotoToDom(dataUrl);
+                try {
+                    localStorage.setItem('ead_profile_photo', dataUrl);
+                    showToast('Photo de profil mise à jour !');
+                } catch (err) {
+                    showToast('Photo affichée (trop lourde pour sauvegarde locale)');
+                }
+            });
+            e.target.value = '';
+        });
+
+        function resetProfilePhoto() {
+            try { localStorage.removeItem('ead_profile_photo'); } catch (e) {}
+            const imgEl = document.getElementById('profile-photo-img');
+            imgEl.src = 'photo-profil.jpg';
+            document.getElementById('reset-photo-btn').classList.add('hidden');
+            showToast('Photo par défaut restaurée');
+        }
+
+        // Déclenchement et compression des miniatures de projets
+        function triggerProjectThumbUpload(projectIndex, event) {
+            if (event) event.stopPropagation();
+            pendingThumbProjectIndex = projectIndex;
+            const input = document.getElementById('project-thumb-input');
+            if (input) input.click();
+        }
+
+        document.getElementById('project-thumb-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file || pendingThumbProjectIndex === null) return;
+            const proj = academicProjects[pendingThumbProjectIndex];
+            compressImageFile(file, 960, 0.82, (dataUrl) => {
+                proj.thumbnailUrl = dataUrl;
+                try {
+                    localStorage.setItem(`ead_thumb_${proj.id}`, dataUrl);
+                    showToast('Miniature du projet mise à jour !');
+                } catch (err) {
+                    showToast('Miniature affichée (mémoire locale pleine)');
+                }
+                renderAcademicProjects();
+                if (!document.getElementById('academic-modal').classList.contains('hidden')) {
+                    renderAcademicModalContent();
+                }
+            });
+            e.target.value = '';
+        });
+
+        function compressImageFile(file, maxWidth, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxWidth) {
+                        h = Math.round((h * maxWidth) / w);
+                        w = maxWidth;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function getProjectSvgIllustration(category, id, isLarge) {
+            const heightClass = isLarge ? 'h-56' : 'h-full';
+            if (category === 'genie-urbain') {
+                return `<svg class="w-full ${heightClass} bg-gradient-to-br from-navy to-steel text-white" viewBox="0 0 400 225" fill="none">
+                    <rect x="30" y="130" width="45" height="65" rx="4" fill="#FFFFFF" fill-opacity="0.14"/>
+                    <rect x="85" y="95" width="55" height="100" rx="4" fill="#FFFFFF" fill-opacity="0.22"/>
+                    <rect x="150" y="70" width="60" height="125" rx="4" fill="#DCE4EE" fill-opacity="0.35"/>
+                    <rect x="220" y="110" width="50" height="85" rx="4" fill="#FFFFFF" fill-opacity="0.18"/>
+                    <rect x="280" y="85" width="65" height="110" rx="4" fill="#FFFFFF" fill-opacity="0.25"/>
+                    <path d="M20 195 H380" stroke="#DCE4EE" stroke-width="2"/>
+                    <circle cx="315" cy="48" r="18" stroke="#DCE4EE" stroke-width="1.5" stroke-dasharray="3 3"/>
+                </svg>`;
+            }
+            if (category === 'hydraulique') {
+                return `<svg class="w-full ${heightClass} bg-gradient-to-br from-navy-dark via-navy to-steel text-white" viewBox="0 0 400 225" fill="none">
+                    <path d="M0 125 Q 50 105, 100 125 T 200 125 T 300 125 T 400 125 V 225 H 0 Z" fill="#3B5984" fill-opacity="0.45"/>
+                    <path d="M0 150 Q 50 132, 100 150 T 200 150 T 300 150 T 400 150 V 225 H 0 Z" fill="#DCE4EE" fill-opacity="0.22"/>
+                    <path d="M60 75 L150 75 L185 125 L60 125 Z" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2" fill="#FFFFFF" fill-opacity="0.1"/>
+                    <line x1="185" y1="95" x2="340" y2="95" stroke="#DCE4EE" stroke-width="1.5" stroke-dasharray="5 5"/>
+                </svg>`;
+            }
+            if (category === 'sig') {
+                return `<svg class="w-full ${heightClass} bg-gradient-to-br from-navy to-navy-light text-white" viewBox="0 0 400 225" fill="none">
+                    <ellipse cx="200" cy="115" rx="145" ry="72" stroke="#DCE4EE" stroke-opacity="0.4" stroke-width="1.5"/>
+                    <ellipse cx="200" cy="115" rx="100" ry="48" stroke="#DCE4EE" stroke-opacity="0.65" stroke-width="1.5"/>
+                    <ellipse cx="200" cy="115" rx="52" ry="24" stroke="#FFFFFF" stroke-width="2"/>
+                    <circle cx="200" cy="115" r="5" fill="#DCE4EE"/>
+                    <line x1="35" y1="115" x2="365" y2="115" stroke="#FFFFFF" stroke-opacity="0.2" stroke-dasharray="4 4"/>
+                    <line x1="200" y1="25" x2="200" y2="205" stroke="#FFFFFF" stroke-opacity="0.2" stroke-dasharray="4 4"/>
+                </svg>`;
+            }
+            return `<svg class="w-full ${heightClass} bg-gradient-to-br from-steel to-navy text-white" viewBox="0 0 400 225" fill="none">
+                <polygon points="120,45 280,45 315,175 85,175" stroke="#DCE4EE" stroke-width="1.8" fill="#FFFFFF" fill-opacity="0.08"/>
+                <line x1="120" y1="45" x2="315" y2="175" stroke="#DCE4EE" stroke-opacity="0.45" stroke-width="1.2"/>
+                <line x1="280" y1="45" x2="85" y2="175" stroke="#DCE4EE" stroke-opacity="0.45" stroke-width="1.2"/>
+                <line x1="102" y1="110" x2="298" y2="110" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.4"/>
+                <circle cx="200" cy="110" r="6" fill="#FFFFFF"/>
+            </svg>`;
+        }
+
+        function setAcademicFilter(cat) {
+            currentAcadFilter = cat;
+            document.querySelectorAll('.acad-filter-btn').forEach(btn => {
+                if (btn.dataset.acadfilter === cat) {
+                    btn.className = 'acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy text-white shadow-2xs transition-all cursor-pointer';
+                } else {
+                    btn.className = 'acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-glacier text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer';
+                }
+            });
+            renderAcademicProjects();
+        }
+
+        function resetProjectThumb(projectIndex, event) {
+            if (event) event.stopPropagation();
+            const proj = academicProjects[projectIndex];
+            const defaultMatch = defaultAcademicProjects.find(d => d.id === proj.id);
+            proj.thumbnailUrl = defaultMatch ? defaultMatch.thumbnailUrl : '';
+            try { localStorage.removeItem(`ead_thumb_${proj.id}`); } catch (e) {}
+            renderAcademicProjects();
+            if (!document.getElementById('academic-modal').classList.contains('hidden')) {
+                renderAcademicModalContent();
+            }
+            showToast('Miniature par défaut restaurée');
+        }
+
+        function resetAcademicFilters() {
+            document.getElementById('academic-search').value = '';
+            setAcademicFilter('all');
+        }
+
+        function renderAcademicProjects() {
+            const grid = document.getElementById('academic-projects-grid');
+            const emptyState = document.getElementById('academic-empty-state');
+            const searchInput = document.getElementById('academic-search');
+            const countEl = document.getElementById('total-acad-count');
+            if (!grid || !emptyState) return;
+
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            if (countEl) countEl.textContent = academicProjects.length;
+
+            const filtered = academicProjects
+                .map((proj, index) => ({ proj, index }))
+                .filter(({ proj }) => {
+                    const matchCat = currentAcadFilter === 'all' || proj.category === currentAcadFilter;
+                    const searchable = [
+                        proj.title,
+                        proj.context,
+                        proj.shortSummary,
+                        proj.tools.join(' '),
+                        proj.axes.map(a => a.title + ' ' + a.content).join(' ')
+                    ].join(' ').toLowerCase();
+                    const matchQuery = !query || searchable.includes(query);
+                    return matchCat && matchQuery;
+                });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(({ proj, index }) => {
+                const hasPdf = proj.pdfUrl && proj.pdfUrl.trim().length > 0;
+                const hasThumb = proj.thumbnailUrl && proj.thumbnailUrl.trim().length > 0;
+
+                return `
+                    <article class="interactive-card bg-white rounded-3xl border border-slateborder overflow-hidden flex flex-col justify-between shadow-2xs group">
+                        <div>
+                            <!-- MINIATURE 16:9 AVEC BOUTON CHANGER MINIATURE -->
+                            <div class="relative aspect-video w-full bg-glacier overflow-hidden border-b border-slateborder">
+                                ${hasThumb ? `
+                                    <img 
+                                        src="${proj.thumbnailUrl}" 
+                                        alt="Miniature — ${proj.title}" 
+                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                    >
+                                    <div style="display:none;" class="w-full h-full items-center justify-center">
+                                        ${getProjectSvgIllustration(proj.category, proj.id, false)}
+                                    </div>
+                                ` : `
+                                    <div class="w-full h-full flex items-center justify-center">
+                                        ${getProjectSvgIllustration(proj.category, proj.id, false)}
+                                    </div>
+                                `}
+
+                                <!-- Boutons Changer miniature & Réinitialiser -->
+                                <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 z-10 no-print">
+                                    <button 
+                                        type="button"
+                                        onclick="triggerProjectThumbUpload(${index}, event)"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-navy/95 hover:bg-steel text-white text-[11px] font-bold border border-white/20 shadow-sm transition-colors cursor-pointer"
+                                        title="Charger une photo-miniature pour ce projet"
+                                    >
+                                        <i data-lucide="image-plus" class="w-3.5 h-3.5 text-steel-pale"></i>
+                                        <span>Changer miniature</span>
+                                    </button>
+                                    ${hasThumb ? `
+                                        <button 
+                                            type="button"
+                                            onclick="resetProjectThumb(${index}, event)"
+                                            class="p-1.5 rounded-lg bg-navy/95 hover:bg-red-700 text-white border border-white/20 shadow-sm transition-colors cursor-pointer"
+                                            title="Restaurer le schéma par défaut"
+                                        >
+                                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- CONTENU DE LA CARTE -->
+                            <div class="p-6 pb-2">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-glacier text-navy border border-slateborder">
+                                        ${proj.categoryLabel}
+                                    </span>
+                                    <span class="font-mono text-xs font-bold text-steel">${proj.year}</span>
+                                </div>
+
+                                <h3 class="font-display text-lg font-extrabold text-navy leading-snug mb-2">
+                                    ${proj.title}
+                                </h3>
+
+                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                    ${proj.shortSummary}
+                                </p>
+
+                                <!-- KPIs clés -->
+                                <div class="grid grid-cols-2 gap-2 mb-4">
+                                    ${proj.kpis.slice(0, 4).map(kpi => `
+                                        <div class="p-2.5 rounded-xl bg-glacier border border-slateborder">
+                                            <span class="font-mono text-xs font-bold text-navy block">${kpi.value}</span>
+                                            <span class="text-[10px] text-slate-600 block leading-tight mt-0.5">${kpi.label}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                <!-- Outils principaux -->
+                                <div class="flex flex-wrap gap-1.5 mb-3">
+                                    ${proj.tools.slice(0, 4).map(t => `
+                                        <span class="px-2 py-0.5 rounded-md bg-glacier text-steel border border-slateborder/80 text-[11px] font-semibold">${t}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions bas de carte -->
+                        <div class="px-6 pb-6 pt-3 border-t border-slateborder flex items-center gap-2 no-print">
+                            <button 
+                                onclick="openAcademicModal(${index}, 'etude')" 
+                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition-colors cursor-pointer"
+                            >
+                                <i data-lucide="book-open" class="w-3.5 h-3.5 text-steel-pale"></i>
+                                <span>Voir l'étude détaillée</span>
+                            </button>
+
+                            ${hasPdf ? `
+                                <a 
+                                    href="${proj.pdfUrl}" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-steel-pale hover:bg-steel hover:text-white text-navy text-xs font-bold transition-colors"
+                                    title="Ouvrir le rapport PDF"
+                                >
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                    <span>PDF</span>
+                                </a>
+                            ` : `
+                                <button 
+                                    onclick="openAcademicModal(${index}, 'rapport')" 
+                                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-glacier hover:bg-steel-pale/60 border border-slateborder text-navy text-xs font-bold transition-colors cursor-pointer"
+                                    title="Consulter ou lier le rapport PDF"
+                                >
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-steel"></i>
+                                    <span>Rapport</span>
+                                </button>
+                            `}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 7. MODALE DÉTAILLÉE D'UN PROJET (3 ONGLETS EXIGÉS + PRÉCÉDENT / SUIVANT)
+        // =========================================================================
+        function openAcademicModal(index, tab = 'etude') {
+            activeAcadModalIdx = index;
+            activeModalTab = tab;
+            renderAcademicModalContent();
+            const modal = document.getElementById('academic-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAcademicModal() {
+            const modal = document.getElementById('academic-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function navigateAcademicModal(step) {
+            activeAcadModalIdx = (activeAcadModalIdx + step + academicProjects.length) % academicProjects.length;
+            renderAcademicModalContent();
+        }
+
+        function switchModalTab(tab) {
+            activeModalTab = tab;
+            renderAcademicModalContent();
+        }
+
+        function renderAcademicModalContent() {
+            const proj = academicProjects[activeAcadModalIdx];
+            if (!proj) return;
+
+            document.getElementById('acad-modal-badge').textContent = proj.categoryLabel;
+            document.getElementById('acad-modal-year').textContent = proj.context;
+            document.getElementById('acad-modal-title').textContent = proj.title;
+            document.getElementById('acad-modal-role').textContent = `Rôle : ${proj.role}`;
+            document.getElementById('acad-modal-counter').textContent = `${activeAcadModalIdx + 1} / ${academicProjects.length}`;
+
+            document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+                if (btn.dataset.mtab === activeModalTab) {
+                    btn.className = 'modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-navy text-navy bg-glacier cursor-pointer';
+                } else {
+                    btn.className = 'modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy cursor-pointer';
+                }
+            });
+
+            const body = document.getElementById('acad-modal-body');
+            const hasPdf = proj.pdfUrl && proj.pdfUrl.trim().length > 0;
+            const hasThumb = proj.thumbnailUrl && proj.thumbnailUrl.trim().length > 0;
+
+            if (activeModalTab === 'etude') {
+                body.innerHTML = `
+                    <!-- Aperçu visuel du projet -->
+                    <div class="relative rounded-2xl overflow-hidden border border-slateborder bg-glacier">
+                        ${hasThumb ? `
+                            <img 
+                                src="${proj.thumbnailUrl}" 
+                                alt="${proj.title}" 
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                                class="w-full max-h-72 object-cover"
+                            >
+                            <div style="display:none;">
+                                ${getProjectSvgIllustration(proj.category, proj.id, true)}
+                            </div>
+                        ` : `
+                            ${getProjectSvgIllustration(proj.category, proj.id, true)}
+                        `}
+                        <button 
+                            type="button"
+                            onclick="triggerProjectThumbUpload(${activeAcadModalIdx}, event)"
+                            class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy/95 hover:bg-steel text-white text-xs font-bold border border-white/20 shadow-md cursor-pointer"
+                        >
+                            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-steel-pale"></i>
+                            <span>Changer miniature</span>
+                        </button>
+                    </div>
+
+                    <!-- Synthèse -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-glacier border border-slateborder text-xs sm:text-sm text-navy leading-relaxed">
+                        <span class="font-display font-bold text-steel uppercase text-xs tracking-wider block mb-1">Synthèse de l'étude</span>
+                        ${proj.shortSummary}
+                    </div>
+
+                    <!-- Décomposition complète de la méthodologie -->
+                    <div class="space-y-3.5">
+                        <h4 class="font-display font-bold text-base text-navy">Méthodologie, hypothèses et développement technique</h4>
+                        ${proj.axes.map(axis => `
+                            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slateborder space-y-1.5">
+                                <h5 class="font-display font-bold text-sm sm:text-base text-navy">${axis.title}</h5>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${axis.content}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (activeModalTab === 'resultats') {
+                body.innerHTML = `
+                    <div class="space-y-5">
+                        <div>
+                            <h4 class="font-display font-bold text-base text-navy mb-3">Indicateurs techniques & résultats chiffrés</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                ${proj.kpis.map(kpi => `
+                                    <div class="p-4 rounded-2xl bg-glacier border border-slateborder flex items-center justify-between">
+                                        <span class="text-xs sm:text-sm font-semibold text-slate-600">${kpi.label}</span>
+                                        <span class="font-mono text-base sm:text-lg font-bold text-navy">${kpi.value}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-navy text-white space-y-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-steel-pale">Livrables & Productions du projet</span>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${proj.deliverables}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                body.innerHTML = `
+                    <div class="space-y-5">
+                        <!-- Bloc Rapport PDF -->
+                        <div class="bg-glacier rounded-3xl p-6 border border-slateborder space-y-4">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl bg-navy text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-text" class="w-6 h-6 text-steel-pale"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-steel">Rapport Complet (PDF / Google Drive)</span>
+                                    <h4 class="font-display font-bold text-base sm:text-lg text-navy">${proj.title}</h4>
+                                </div>
+                            </div>
+
+                            ${hasPdf ? `
+                                <div class="p-4 rounded-2xl bg-white border-2 border-navy flex flex-col sm:flex-row items-center justify-between gap-4">
+                                    <div>
+                                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-navy">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-steel"></i>
+                                            Lien vers le rapport complet enregistré
+                                        </span>
+                                        <p class="text-xs text-slate-500 truncate max-w-md mt-1">${proj.pdfUrl}</p>
+                                    </div>
+                                    <a href="${proj.pdfUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition-colors shrink-0">
+                                        <i data-lucide="external-link" class="w-4 h-4 text-steel-pale"></i>
+                                        <span>Consulter le rapport PDF</span>
+                                    </a>
+                                </div>
+                            ` : `
+                                <div class="p-4 rounded-2xl bg-white border border-slateborder space-y-3">
+                                    <p class="text-xs sm:text-sm text-slate-700">
+                                        Collez le lien Google Drive / PDF de votre rapport complet pour le sauvegarder sur cette fiche :
+                                    </p>
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <input type="url" id="modal-pdf-url-input" placeholder="https://drive.google.com/file/d/..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm">
+                                        <button onclick="savePdfLinkFromModal()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold cursor-pointer">
+                                            Sauvegarder le lien
+                                        </button>
+                                    </div>
+                                </div>
+                            `}
+                        </div>
+
+                        <!-- Outils & Compétences mobilisées -->
+                        <div class="p-5 rounded-2xl bg-white border border-slateborder space-y-3">
+                            <h4 class="font-display font-bold text-base text-navy">Outils, normes et compétences mobilisées</h4>
+                            <div class="flex flex-wrap gap-2 pb-2">
+                                ${proj.tools.map(t => `
+                                    <span class="px-3 py-1 rounded-xl bg-glacier border border-slateborder text-xs font-bold text-navy">${t}</span>
+                                `).join('')}
+                            </div>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                ${proj.skills.map(s => `
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-steel shrink-0 mt-0.5"></i>
+                                        <span>${s}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const footerCta = document.getElementById('acad-modal-footer-cta');
+            if (hasPdf) {
+                footerCta.innerHTML = `
+                    <a href="${proj.pdfUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition-colors">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-steel-pale"></i>
+                        <span>Ouvrir le rapport PDF</span>
+                    </a>
+                `;
+            } else {
+                footerCta.innerHTML = `
+                    <a href="mailto:delhadjamadou03@gmail.com?subject=${encodeURIComponent('Demande de rapport : ' + proj.title)}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition-colors">
+                        <i data-lucide="mail" class="w-3.5 h-3.5 text-steel-pale"></i>
+                        <span>Demander le PDF</span>
+                    </a>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        function savePdfLinkFromModal() {
+            const input = document.getElementById('modal-pdf-url-input');
+            if (!input || !input.value.trim()) {
+                showToast('Veuillez coller un lien valide.');
+                return;
+            }
+            const proj = academicProjects[activeAcadModalIdx];
+            proj.pdfUrl = input.value.trim();
+            try { localStorage.setItem(`ead_pdf_${proj.id}`, proj.pdfUrl); } catch (e) {}
+            renderAcademicProjects();
+            renderAcademicModalContent();
+            showToast('Lien du rapport PDF sauvegardé !');
+        }
+
+        // =========================================================================
+        // 8. MODALE D'AJOUT / LIAISON RAPPORT PDF
+        // =========================================================================
+        function openAddProjectModal() {
+            const select = document.getElementById('link-existing-select');
+            select.innerHTML = academicProjects.map((p, idx) => `<option value="${idx}">${p.title}</option>`).join('');
+            const modal = document.getElementById('add-project-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAddProjectModal() {
+            const modal = document.getElementById('add-project-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveExistingProjectLink() {
+            const idx = parseInt(document.getElementById('link-existing-select').value, 10);
+            const url = document.getElementById('link-existing-url').value.trim();
+            if (!url) {
+                showToast('Veuillez saisir un lien PDF valide.');
+                return;
+            }
+            const proj = academicProjects[idx];
+            proj.pdfUrl = url;
+            try { localStorage.setItem(`ead_pdf_${proj.id}`, url); } catch (e) {}
+            renderAcademicProjects();
+            document.getElementById('link-existing-url').value = '';
+            closeAddProjectModal();
+            showToast('Lien PDF associé au projet !');
+        }
+
+        function handleAddNewProject(e) {
+            e.preventDefault();
+            const cat = document.getElementById('new-proj-cat').value;
+            const catLabels = {
+                'genie-urbain': 'Génie Urbain & Risques',
+                'hydraulique': 'Hydraulique & Eau',
+                'sig': 'SIG & Photogrammétrie',
+                'structures': 'Structures & MEF'
+            };
+
+            const newProj = {
+                id: 'custom-' + Date.now(),
+                category: cat,
+                categoryLabel: catLabels[cat] || 'Génie Civil & Urbain',
+                year: '2025–2026',
+                title: document.getElementById('new-proj-title').value.trim(),
+                context: document.getElementById('new-proj-context').value.trim(),
+                role: 'Auteur / Co-auteur',
+                tools: document.getElementById('new-proj-tools').value.split(',').map(s => s.trim()).filter(Boolean),
+                shortSummary: document.getElementById('new-proj-summary').value.trim(),
+                kpis: [
+                    { label: 'Cadre', value: 'EIVP / EPT' },
+                    { label: 'Statut', value: 'Validé' }
+                ],
+                axes: [
+                    {
+                        title: 'Présentation technique & méthodologie',
+                        content: document.getElementById('new-proj-summary').value.trim()
+                    }
+                ],
+                skills: document.getElementById('new-proj-tools').value.split(',').map(s => s.trim()).filter(Boolean),
+                deliverables: 'Rapport technique complet et notes de calcul.',
+                pdfUrl: document.getElementById('new-proj-pdf').value.trim(),
+                thumbnailUrl: ''
+            };
+
+            academicProjects.push(newProj);
+            try {
+                const customOnly = academicProjects.slice(defaultAcademicProjects.length);
+                localStorage.setItem('ead_custom_projects_v4', JSON.stringify(customOnly));
+                if (newProj.pdfUrl) localStorage.setItem(`ead_pdf_${newProj.id}`, newProj.pdfUrl);
+            } catch (err) {}
+
+            renderAcademicProjects();
+            e.target.reset();
+            closeAddProjectModal();
+            showToast('Nouveau projet ajouté !');
+        }
+
+        // =========================================================================
+        // 9. FILTRE EXPÉRIENCES & ONGLETS COMPÉTENCES
+        // =========================================================================
+        function filterExperiences(cat) {
+            document.querySelectorAll('.exp-filter-btn').forEach(btn => {
+                if (btn.dataset.expfilter === cat) {
+                    btn.className = 'exp-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy text-white shadow-2xs transition-all cursor-pointer';
+                } else {
+                    btn.className = 'exp-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer';
+                }
+            });
+
+            document.querySelectorAll('#experiences-grid article').forEach(card => {
+                const cats = card.dataset.expcat.split(' ');
+                card.style.display = (cat === 'all' || cats.includes(cat)) ? 'block' : 'none';
+            });
+        }
+
+        function selectSkillTab(key) {
+            const data = skillsData[key];
+            if (!data) return;
+
+            document.querySelectorAll('.skill-tab').forEach(tab => {
+                const icon = tab.querySelector('svg');
+                if (tab.dataset.skilltab === key) {
+                    tab.className = 'skill-tab active p-4 rounded-2xl border-2 border-navy bg-navy text-white text-left transition-all cursor-pointer shadow-xs';
+                    if (icon) { icon.classList.remove('text-steel'); icon.classList.add('text-steel-pale'); }
+                } else {
+                    tab.className = 'skill-tab p-4 rounded-2xl border border-slateborder bg-glacier text-navy hover:border-navy text-left transition-all cursor-pointer';
+                    if (icon) { icon.classList.remove('text-steel-pale'); icon.classList.add('text-steel'); }
+                }
+            });
+
+            const panel = document.getElementById('skill-panel');
+            if (!panel) return;
+            panel.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-5 space-y-4">
+                        <span class="inline-block px-3 py-1 rounded-full bg-steel-pale text-navy text-xs font-bold">Domaine d'expertise</span>
+                        <h3 class="font-display text-xl sm:text-2xl font-extrabold text-navy">${data.title}</h3>
+                        <p class="text-sm text-slate-600">${data.subtitle}</p>
+                        <div class="p-4 rounded-2xl bg-white border border-slateborder text-xs sm:text-sm text-navy leading-relaxed">
+                            <span class="font-display font-bold text-steel block mb-1">Application directe :</span>
+                            ${data.application}
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 space-y-3.5">
+                        ${data.items.map(item => `
+                            <div class="bg-white p-4 rounded-2xl border border-slateborder">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs sm:text-sm font-bold text-navy">${item.name}</span>
+                                    <span class="px-2.5 py-0.5 rounded-md bg-glacier text-steel border border-slateborder text-[11px] font-bold shrink-0">${item.tag}</span>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full bg-glacier overflow-hidden border border-slateborder">
+                                    <div class="skill-bar-fill h-full rounded-full bg-gradient-to-r from-navy to-steel" data-width="${item.level}%"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            requestAnimationFrame(() => {
+                panel.querySelectorAll('.skill-bar-fill').forEach(bar => {
+                    bar.style.width = bar.dataset.width;
+                });
+            });
+        }
+
+        // =========================================================================
+        // 10. INITIALISATION & UTILITAIRES
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            renderAcademicProjects();
+            selectSkillTab('transport');
+            lucide.createIcons();
+            initScrollObservers();
+            initPhotoTilt();
+        });
+
+        function initPhotoTilt() {
+            const card = document.getElementById('hero-photo-card');
+            if (!card) return;
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform = `rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+            });
+        }
+
+        function toggleAccordion(id, btn) {
+            const content = document.getElementById(id);
+            const icon = btn.querySelector('svg');
+            content.classList.toggle('open');
+            if (icon) {
+                icon.style.transform = content.classList.contains('open') ? 'rotate(0deg)' : 'rotate(180deg)';
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            document.getElementById('scroll-progress').style.width = `${progress}%`;
+        });
+
+        function initScrollObservers() {
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        entry.target.querySelectorAll('.counter').forEach(counter => {
+                            if (!counter.dataset.animated) {
+                                animateCounter(counter);
+                                counter.dataset.animated = 'true';
+                            }
+                        });
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            if (link.dataset.nav === id) {
+                                link.classList.add('text-navy', 'border-navy', 'font-semibold');
+                                link.classList.remove('text-slate-500', 'border-transparent', 'font-medium');
+                            } else {
+                                link.classList.remove('text-navy', 'border-navy', 'font-semibold');
+                                link.classList.add('text-slate-500', 'border-transparent', 'font-medium');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: '-35% 0px -55% 0px' });
+
+            sections.forEach(sec => sectionObserver.observe(sec));
+        }
+
+        function animateCounter(el) {
+            const target = parseInt(el.dataset.target, 10);
+            const duration = 1100;
+            const startTime = performance.now();
+            function update(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(eased * target);
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        document.getElementById('academic-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'academic-modal') closeAcademicModal();
+        });
+        document.getElementById('add-project-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'add-project-modal') closeAddProjectModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAcademicModal();
+                closeAddProjectModal();
+            }
+        });
+
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3400);
+        }
+
+        function copyText(value, successMessage) {
+            const input = document.createElement('input');
+            input.value = value;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            showToast(successMessage);
+        }
+
+        function downloadVCard() {
+            const vcard = [
+                'BEGIN:VCARD',
+                'VERSION:3.0',
+                'N:Diallo;El Hadj Amadou;;;',
+                'FN:El Hadj Amadou Diallo',
+                'TITLE:Ingénieur en Génie Civil - Master 1 Génie Urbain (EIVP)',
+                'TEL;TYPE=CELL:+33744193066',
+                'EMAIL;TYPE=INTERNET:delhadjamadou03@gmail.com',
+                'ADR;TYPE=HOME:;;Paris;;Île-de-France;;France',
+                'END:VCARD'
+            ].join('\n');
+
+            const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'El_Hadj_Amadou_Diallo.vcf');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Fiche contact (.vcf) téléchargée');
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value.trim();
+            const email = document.getElementById('contact-email').value.trim();
+            const subject = document.getElementById('contact-subject').value;
+            const message = document.getElementById('contact-message').value.trim();
+            const body = `Bonjour El Hadj Amadou,\n\n${message}\n\nCordialement,\n${name} (${email})`;
+            showToast('Ouverture de votre messagerie...');
+            window.location.href = `mailto:delhadjamadou03@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+    </script>
+</body>
+</html>
