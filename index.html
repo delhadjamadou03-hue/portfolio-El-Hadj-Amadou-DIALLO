@@ -1782,6 +1782,147 @@
         }
 
         // =========================================================================
+        // 4. GESTION DE LA MODALE DÉTAILLÉE (3 ONGLETS & NAVIGATION)
+        // =========================================================================
+        function openAcademicModal(idx, tab = 'etude') {
+            activeAcadModalIdx = idx;
+            activeModalTab = tab;
+            const proj = academicProjects[idx];
+            if (!proj) return;
+
+            const modal = document.getElementById('academic-modal');
+            document.getElementById('acad-modal-badge').textContent = proj.categoryLabel;
+            document.getElementById('acad-modal-year').textContent = proj.year;
+            document.getElementById('acad-modal-title').textContent = proj.title;
+            document.getElementById('acad-modal-role').textContent = `${proj.context} • ${proj.role}`;
+            document.getElementById('acad-modal-counter').textContent = `${idx + 1} / ${academicProjects.length}`;
+
+            const footerCta = document.getElementById('acad-modal-footer-cta');
+            if (footerCta) {
+                footerCta.innerHTML = `
+                    <button onclick="closeAcademicModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition-colors cursor-pointer">
+                        <span>Fermer</span>
+                    </button>
+                `;
+            }
+
+            switchModalTab(tab);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeAcademicModal() {
+            const modal = document.getElementById('academic-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function navigateAcademicModal(delta) {
+            const total = academicProjects.length;
+            const nextIdx = (activeAcadModalIdx + delta + total) % total;
+            openAcademicModal(nextIdx, activeModalTab);
+        }
+
+        function switchModalTab(tab) {
+            activeModalTab = tab;
+            const proj = academicProjects[activeAcadModalIdx];
+            const body = document.getElementById('acad-modal-body');
+            if (!proj || !body) return;
+
+            document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+                if (btn.dataset.mtab === tab) {
+                    btn.className = 'modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-navy text-navy bg-glacier cursor-pointer';
+                } else {
+                    btn.className = 'modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy cursor-pointer';
+                }
+            });
+
+            if (tab === 'etude') {
+                body.innerHTML = `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-glacier border border-slateborder">
+                        <span class="text-xs font-bold uppercase tracking-wider text-steel block mb-1.5">Résumé du projet</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">${proj.shortSummary}</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h4 class="font-display font-bold text-base text-navy">Démarche méthodologique & axes d'analyse</h4>
+                        <div class="grid grid-cols-1 gap-3.5">
+                            ${proj.axes.map(axis => `
+                                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slateborder">
+                                    <h5 class="font-display font-bold text-sm text-navy mb-1.5">${axis.title}</h5>
+                                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${axis.content}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'resultats') {
+                body.innerHTML = `
+                    <div>
+                        <h4 class="font-display font-bold text-base text-navy mb-3">Indicateurs & résultats clés</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            ${proj.kpis.map(kpi => `
+                                <div class="p-4 rounded-2xl bg-glacier border border-slateborder">
+                                    <span class="text-xs text-slate-600 block mb-1">${kpi.label}</span>
+                                    <span class="font-mono text-base sm:text-lg font-bold text-navy">${kpi.value}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-white border border-slateborder space-y-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="package-check" class="w-4 h-4 text-navy"></i>
+                            <h4 class="font-display font-bold text-sm text-navy">Livrables produits</h4>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${proj.deliverables}</p>
+                    </div>
+                `;
+            } else if (tab === 'rapport') {
+                body.innerHTML = `
+                    <div>
+                        <h4 class="font-display font-bold text-base text-navy mb-3">Logiciels, méthodes & référentiels mobilisés</h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${proj.tools.map(tool => `
+                                <span class="px-3.5 py-2 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm font-semibold text-navy">${tool}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="font-display font-bold text-base text-navy">Compétences d'ingénierie mobilisées</h4>
+                        <ul class="space-y-2.5">
+                            ${proj.skills.map(skill => `
+                                <li class="p-3.5 rounded-2xl bg-glacier border border-slateborder flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-navy shrink-0 mt-0.5"></i>
+                                    <span>${skill}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        document.getElementById('academic-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'academic-modal') {
+                closeAcademicModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAcademicModal();
+            }
+        });
+
+        // =========================================================================
         // 5. FILTRE EXPÉRIENCES
         // =========================================================================
         function filterExperiences(cat) {
