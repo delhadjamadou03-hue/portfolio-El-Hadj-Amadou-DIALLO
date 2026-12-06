@@ -45,49 +45,21 @@
     </script>
 
     <style>
-        /* Trame éditoriale subtile gris glacier / bleu acier */
-        .bg-editorial-grid {
-            background-size: 36px 36px;
-            background-image: 
-                linear-gradient(to right, rgba(11, 32, 70, 0.035) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(11, 32, 70, 0.035) 1px, transparent 1px);
-        }
-
-        /* Animations d'apparition au défilement */
-        .reveal {
-            opacity: 0;
-            transform: translateY(18px);
-            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .reveal.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Effet 3D subtil sur le cadre portrait */
-        .photo-tilt-wrapper {
-            perspective: 1000px;
-        }
-        .photo-tilt-card {
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-            transform-style: preserve-3d;
-        }
-
-        /* Cartes interactives */
+        /* Cartes éditoriales sobres sans animation */
         .interactive-card {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+            position: relative;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .interactive-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 28px -10px rgba(11, 32, 70, 0.09), 0 6px 14px -6px rgba(59, 89, 132, 0.08);
             border-color: #0B2046;
+            box-shadow: 0 10px 24px -10px rgba(11, 32, 70, 0.1);
         }
 
         /* Accordéon Formation */
         .accordion-content {
             display: grid;
             grid-template-rows: 0fr;
-            transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: grid-template-rows 0.25s ease;
         }
         .accordion-content.open {
             grid-template-rows: 1fr;
@@ -116,17 +88,11 @@
         @media print {
             .no-print { display: none !important; }
             body { background: #FFFFFF !important; }
-            .reveal { opacity: 1 !important; transform: none !important; }
             section { break-inside: avoid; padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
         }
     </style>
 </head>
 <body class="bg-white text-navy antialiased selection:bg-steel-pale selection:text-navy">
-
-    <!-- BARRE DE PROGRESSION DE LECTURE BLEU MARINE -->
-    <div class="fixed top-0 left-0 right-0 h-1 z-50 bg-glacier-dark no-print">
-        <div id="scroll-progress" class="h-full bg-navy w-0 transition-all duration-100"></div>
-    </div>
 
     <!-- NOTIFICATION TOAST -->
     <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none no-print">
@@ -139,13 +105,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- BARRE DE NAVIGATION FIXE ÉPURÉE (STYLE ÉDITORIAL EN UN CLIC)           -->
+    <!-- BARRE DE NAVIGATION FIXE EN UN CLIC                                   -->
     <!-- ===================================================================== -->
-    <header class="fixed top-1 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-navy/20 transition-all no-print">
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xs border-b border-navy/15 no-print">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 sm:h-20">
+            <div id="header-inner" class="flex items-center justify-between h-16 sm:h-20">
                 <!-- Identité à gauche -->
-                <a href="#accueil" class="flex items-center gap-3 group">
+                <a href="#accueil" class="flex items-center gap-2.5 group">
+                    <span class="w-2.5 h-2.5 rounded-full bg-navy group-hover:bg-steel transition-colors"></span>
                     <span class="font-display font-extrabold text-navy text-lg sm:text-xl tracking-tight group-hover:text-steel transition-colors">
                         El Hadj Amadou Diallo
                     </span>
@@ -187,7 +154,7 @@
         </div>
 
         <!-- Menu Mobile / Tablette -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slateborder px-4 pt-2 pb-4 space-y-1 shadow-xl">
+        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-md border-b border-slateborder px-4 pt-2 pb-4 space-y-1 shadow-xl">
             <a href="#accueil" class="mobile-link block px-4 py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy hover:bg-glacier">Accueil</a>
             <a href="#formation" class="mobile-link block px-4 py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy hover:bg-glacier">Formation</a>
             <a href="#projets" class="mobile-link block px-4 py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-[0.18em] text-navy hover:bg-glacier">Projets</a>
@@ -198,26 +165,16 @@
     </header>
 
     <!-- ===================================================================== -->
-    <!-- 01. SECTION ACCUEIL (MISE EN PAGE ASYMÉTRIQUE ÉDITION MODERNE)         -->
+    <!-- 01. SECTION ACCUEIL ÉPURÉE                                            -->
     <!-- ===================================================================== -->
-    <section id="accueil" class="relative pt-24 pb-16 sm:pt-28 sm:pb-20 bg-white bg-editorial-grid border-b border-slateborder overflow-hidden">
-        <!-- Motifs géométriques minimalistes -->
-        <div class="absolute top-20 right-0 w-48 h-80 bg-glacier rounded-l-[3rem] border-l border-y border-slateborder/80 pointer-events-none"></div>
-        <svg class="absolute top-28 left-6 w-28 h-28 text-steel-pale pointer-events-none hidden xl:block" viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
-            <circle cx="60" cy="60" r="32" stroke="#3B5984" stroke-opacity="0.25" stroke-width="1.2"/>
-            <line x1="60" y1="0" x2="60" y2="120" stroke="currentColor" stroke-width="1"/>
-            <line x1="0" y1="60" x2="120" y2="60" stroke="currentColor" stroke-width="1"/>
-        </svg>
-
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+    <section id="accueil" class="relative pt-24 pb-16 sm:pt-32 sm:pb-24 bg-white border-b border-slateborder">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 
                 <!-- COLONNE GAUCHE (7 colonnes) -->
-                <div class="lg:col-span-7 space-y-5 pt-1">
+                <div class="lg:col-span-7 space-y-5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy text-white text-[11px] sm:text-xs font-bold tracking-wider uppercase shadow-2xs">
-                            <span class="w-2 h-2 rounded-full bg-steel-pale"></span>
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy text-white text-[11px] sm:text-xs font-bold tracking-wider uppercase">
                             Ingénieur Génie Civil (CTI) · Master 1 Génie Urbain (EIVP)
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-glacier border border-slateborder text-navy text-xs font-semibold">
@@ -231,7 +188,7 @@
                         <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-navy tracking-tight leading-[1.12]">
                             El Hadj Amadou Diallo
                         </h1>
-                        <p class="text-base sm:text-lg font-bold text-steel mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <p class="text-base sm:text-lg font-bold text-steel mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
                             <span>École Polytechnique de Thiès</span>
                             <span class="w-1.5 h-1.5 rounded-full bg-steel-pale"></span>
                             <span class="text-navy">École des Ingénieurs de la Ville de Paris (EIVP)</span>
@@ -250,63 +207,54 @@
 
                     <!-- Coordonnées rapides -->
                     <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slateborder">
+                        <button onclick="copyText('delhadjamadou03@gmail.com', 'Email copié : delhadjamadou03@gmail.com')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-glacier border border-slateborder transition-colors cursor-pointer" title="Cliquer pour copier">
                             <i data-lucide="mail" class="w-3.5 h-3.5 text-steel"></i>
                             <span>delhadjamadou03@gmail.com</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slateborder">
+                        </button>
+                        <button onclick="copyText('+33 7 44 19 30 66', 'Téléphone copié : +33 7 44 19 30 66')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-glacier border border-slateborder transition-colors cursor-pointer" title="Cliquer pour copier">
                             <i data-lucide="phone" class="w-3.5 h-3.5 text-steel"></i>
                             <span>+33 7 44 19 30 66</span>
-                        </span>
+                        </button>
                     </div>
 
                     <!-- Boutons d'action -->
                     <div class="flex flex-wrap items-center gap-3 pt-1 no-print">
-                        <a href="#projets" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-semibold text-sm shadow-sm transition-all">
+                        <a href="#projets" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-semibold text-sm transition-colors">
                             <i data-lucide="folder-kanban" class="w-4 h-4 text-steel-pale"></i>
-                            <span>Explorer les 8 projets</span>
+                            <span>Explorer les 9 projets</span>
                         </a>
-                        <button onclick="downloadVCard()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-glacier hover:bg-steel-pale/60 text-navy font-semibold text-sm border border-slateborder transition-all cursor-pointer">
+                        <button onclick="downloadVCard()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-glacier hover:bg-steel-pale/60 text-navy font-semibold text-sm border border-slateborder transition-colors cursor-pointer">
                             <i data-lucide="download" class="w-4 h-4 text-steel"></i>
                             <span>Télécharger vCard (.vcf)</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- COLONNE DROITE (5 colonnes) : CADRE PORTRAIT RATIO 3:4 PROPRE (SANS BOUTONS D'ÉDITION) -->
+                <!-- COLONNE DROITE (5 colonnes) : CADRE PORTRAIT RATIO 3:4 ÉPURÉ -->
                 <div class="lg:col-span-5 flex flex-col items-center lg:items-end">
-                    <div class="photo-tilt-wrapper w-full max-w-[340px] sm:max-w-[360px]">
-                        <div id="hero-photo-card" class="photo-tilt-card relative bg-white p-3.5 rounded-[1.75rem] border border-slateborder shadow-lg">
-                            <!-- Blocs géométriques bleu marine & gris glacier en arrière-plan -->
-                            <div class="absolute -top-3 -left-3 w-28 h-28 bg-steel-pale rounded-tl-[2rem] rounded-br-2xl -z-10"></div>
-                            <div class="absolute -bottom-3 -right-3 w-32 h-32 bg-navy rounded-br-[2rem] rounded-tl-2xl -z-10"></div>
-
+                    <div class="relative w-full max-w-[340px] sm:max-w-[365px]">
+                        <div class="relative bg-white p-3.5 rounded-[1.75rem] border border-slateborder shadow-sm">
                             <!-- Conteneur Portrait Ratio 3:4 -->
-                            <div class="relative aspect-[3/4] w-full rounded-[1.25rem] overflow-hidden bg-gradient-to-br from-navy via-navy-light to-steel group">
+                            <div class="relative aspect-[3/4] w-full rounded-[1.25rem] overflow-hidden bg-gradient-to-br from-navy via-navy-light to-steel">
                                 
                                 <!-- Image chargée automatiquement avec détection multi-extensions sur GitHub -->
                                 <img 
                                     id="profile-photo-img"
                                     src="photo-profil.jpg" 
+                                    data-attempt="0"
                                     alt="El Hadj Amadou Diallo - Ingénieur Génie Civil & Master 1 Génie Urbain" 
                                     onload="handleProfilePhotoLoad()"
                                     onerror="tryNextProfilePhotoFormat(this)"
-                                    class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                                    class="w-full h-full object-cover object-top"
                                 >
 
-                                <!-- Illustration géométrique sobre affichée uniquement si aucun fichier photo-profil.* n'existe -->
+                                <!-- Illustration sobre affichée uniquement si aucun fichier photo-profil.* n'existe -->
                                 <div id="profile-photo-fallback" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center relative">
-                                    <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 300 400" fill="none">
-                                        <circle cx="150" cy="155" r="72" stroke="#FFFFFF" stroke-width="1"/>
-                                        <line x1="30" y1="295" x2="270" y2="295" stroke="#DCE4EE" stroke-width="1.2"/>
-                                        <line x1="65" y1="315" x2="235" y2="315" stroke="#DCE4EE" stroke-width="1"/>
-                                    </svg>
-
-                                    <div class="relative z-10 w-20 h-20 rounded-2xl bg-white/10 border border-steel-pale/50 flex items-center justify-center mb-4 shadow-md">
+                                    <div class="w-20 h-20 rounded-2xl bg-white/10 border border-steel-pale/50 flex items-center justify-center mb-4">
                                         <span class="font-display font-extrabold text-2xl text-white tracking-wider">EAD</span>
                                     </div>
-                                    <p class="relative z-10 font-display font-bold text-white text-base">El Hadj Amadou Diallo</p>
-                                    <p class="relative z-10 text-xs text-steel-pale mt-1.5 max-w-[210px] leading-relaxed">
+                                    <p class="font-display font-bold text-white text-base">El Hadj Amadou Diallo</p>
+                                    <p class="text-xs text-steel-pale mt-1.5 max-w-[210px] leading-relaxed">
                                         Ingénieur Génie Civil (EPT) · Master 1 Génie Urbain (EIVP)
                                     </p>
                                 </div>
@@ -336,7 +284,7 @@
     <!-- ===================================================================== -->
     <section id="formation" class="py-20 sm:py-24 bg-glacier border-b border-slateborder">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slateborder text-xs font-bold text-steel uppercase tracking-wider mb-3">
                         <span>02 • Parcours Académique</span>
@@ -350,7 +298,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- Formation 01 : EIVP -->
-                <div class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                <div class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-4">
                             <span class="w-10 h-10 rounded-xl bg-navy text-white font-mono font-bold text-sm flex items-center justify-center">01</span>
@@ -386,7 +334,7 @@
                 </div>
 
                 <!-- Formation 02 : EPT -->
-                <div class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                <div class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-4">
                             <span class="w-10 h-10 rounded-xl bg-steel text-white font-mono font-bold text-sm flex items-center justify-center">02</span>
@@ -422,7 +370,7 @@
                 </div>
 
                 <!-- Formation 03 : Bac S2 -->
-                <div class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                <div class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-4">
                             <span class="w-10 h-10 rounded-xl bg-glacier text-navy border border-slateborder font-mono font-bold text-sm flex items-center justify-center">03</span>
@@ -464,28 +412,31 @@
     <!-- ===================================================================== -->
     <section id="projets" class="py-20 sm:py-24 bg-white border-b border-slateborder">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8 reveal">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glacier border border-slateborder text-xs font-bold text-steel uppercase tracking-wider mb-3">
                         <span>03 • Études de Cas & Ingénierie (EIVP / EPT)</span>
                     </div>
                     <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-navy">
-                        Projets Académiques & Techniques (<span id="total-acad-count">8</span>)
+                        Projets Académiques & Techniques (<span id="total-acad-count">9</span>)
                     </h2>
                     <p class="text-sm text-slate-600 mt-1.5 max-w-2xl">
-                        Explorez les études techniques réalisées à l'EIVP et à l'École Polytechnique de Thiès, avec accès aux synthèses méthodologiques, indicateurs clés et rapports complets au format PDF.
+                        Explorez le Projet de Fin d'Études ainsi que les études techniques réalisées à l'EIVP et à l'École Polytechnique de Thiès, classés par ordre chronologique du plus récent au plus ancien.
                     </p>
                 </div>
             </div>
 
             <!-- Barre de filtres + Recherche -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 no-print reveal">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 no-print">
                 <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="setAcademicFilter('all')" data-acadfilter="all" class="acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy text-white shadow-2xs transition-all cursor-pointer">
-                        Tous (8)
+                        Tous (9)
                     </button>
                     <button type="button" onclick="setAcademicFilter('genie-urbain')" data-acadfilter="genie-urbain" class="acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-glacier text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
                         Génie Urbain & Risques
+                    </button>
+                    <button type="button" onclick="setAcademicFilter('transports')" data-acadfilter="transports" class="acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-glacier text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
+                        Transports & Mobilité
                     </button>
                     <button type="button" onclick="setAcademicFilter('hydraulique')" data-acadfilter="hydraulique" class="acad-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-glacier text-navy border border-slateborder hover:bg-steel-pale/60 transition-all cursor-pointer">
                         Hydraulique & Eau
@@ -504,14 +455,14 @@
                         type="text" 
                         id="academic-search" 
                         oninput="renderAcademicProjects()" 
-                        placeholder="Rechercher (QGIS, ANSYS, Parapluie...)" 
+                        placeholder="Rechercher (CETUD, QGIS, ANSYS...)" 
                         class="w-full pl-10 pr-4 py-2 rounded-xl bg-glacier border border-slateborder text-xs sm:text-sm text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-navy"
                     >
                 </div>
             </div>
 
-            <!-- Grille des 8 projets -->
-            <div id="academic-projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            <!-- Grille homogène des 9 projets (strictement 2 projets par ligne sur ordinateur) -->
+            <div id="academic-projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"></div>
 
             <!-- État vide si aucun résultat -->
             <div id="academic-empty-state" class="hidden text-center py-12 bg-glacier rounded-3xl border border-slateborder">
@@ -528,7 +479,7 @@
     <!-- ===================================================================== -->
     <section id="experiences" class="py-20 sm:py-24 bg-glacier border-b border-slateborder">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slateborder text-xs font-bold text-steel uppercase tracking-wider mb-3">
                         <span>04 • Parcours Professionnel & Suivi de Projet</span>
@@ -560,7 +511,7 @@
             <div id="experiences-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
                 <!-- EXP 1 : CETUD PFE -->
-                <article data-expcat="mobilite suivi-projet batiment" class="interactive-card md:col-span-2 bg-white rounded-3xl border border-slateborder p-6 sm:p-8 relative overflow-hidden reveal">
+                <article data-expcat="mobilite suivi-projet batiment" class="interactive-card md:col-span-2 bg-white rounded-3xl border border-slateborder p-6 sm:p-8 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-2 h-full bg-navy"></div>
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div class="flex flex-wrap items-center gap-2">
@@ -646,7 +597,7 @@
                 </article>
 
                 <!-- EXP 2 : CETUD BRT -->
-                <article data-expcat="mobilite suivi-projet batiment" class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                <article data-expcat="mobilite suivi-projet batiment" class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-4">
                             <span class="px-3 py-1 rounded-full text-xs font-bold bg-steel-pale text-navy">Stage de maîtrise · 4e année</span>
@@ -688,7 +639,7 @@
                 </article>
 
                 <!-- EXP 3 : SOTRACOR -->
-                <article data-expcat="batiment suivi-projet" class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between reveal">
+                <article data-expcat="batiment suivi-projet" class="interactive-card bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-4">
                             <span class="px-3 py-1 rounded-full text-xs font-bold bg-glacier text-navy border border-slateborder">Stage en construction</span>
@@ -726,7 +677,7 @@
                 </article>
 
                 <!-- EXP 4 : SBS GROUP -->
-                <article data-expcat="batiment suivi-projet" class="interactive-card md:col-span-2 bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between gap-4 reveal">
+                <article data-expcat="batiment suivi-projet" class="interactive-card md:col-span-2 bg-white rounded-3xl border border-slateborder p-6 sm:p-7 flex flex-col justify-between gap-4">
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                         <div class="space-y-2">
                             <div class="flex flex-wrap items-center gap-2">
@@ -758,7 +709,7 @@
             </div>
 
             <!-- Bandeau dédié : Savoir-être & Soft Skills clés en pilotage de projet (APRÈS LES EXPÉRIENCES) -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slateborder shadow-2xs mt-8 reveal">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slateborder mt-8">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <span class="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-navy text-white flex items-center justify-center">
@@ -819,7 +770,7 @@
     <!-- ===================================================================== -->
     <section id="competences" class="py-20 sm:py-24 bg-white border-b border-slateborder">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-glacier border border-slateborder text-xs font-bold text-steel uppercase tracking-wider mb-3">
                         <span>05 • Savoir-Faire & Logiciels</span>
@@ -832,7 +783,7 @@
             </div>
 
             <!-- 6 Cartes de domaines d'expertise -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 reveal">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 
                 <!-- 1. Transports & Mobilité Urbaine -->
                 <div class="interactive-card bg-glacier rounded-3xl border border-slateborder p-6 flex flex-col justify-between space-y-4">
@@ -934,14 +885,14 @@
                     </div>
                 </div>
 
-                <!-- 6. Modélisation Numérique -->
+                <!-- 6. Data Science & Modélisation -->
                 <div class="interactive-card bg-glacier rounded-3xl border border-slateborder p-6 flex flex-col justify-between space-y-4">
                     <div class="space-y-2.5">
                         <div class="flex items-center gap-3">
                             <span class="w-10 h-10 rounded-xl bg-navy text-white flex items-center justify-center shrink-0">
                                 <i data-lucide="code-2" class="w-5 h-5 text-steel-pale"></i>
                             </span>
-                            <h3 class="font-display font-bold text-base text-navy">Modélisation Numérique</h3>
+                            <h3 class="font-display font-bold text-base text-navy">Data Science & Modélisation</h3>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Traitement de données territoriales, solveurs hydrauliques numériques, simulation mécanique par éléments finis et développement d'outils d'aide à la décision.
@@ -965,7 +916,7 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             
             <!-- Engagement, Langues & Centres d'intérêt -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- Engagement -->
                 <div class="bg-white rounded-3xl p-6 border border-slateborder shadow-2xs space-y-3">
                     <div class="flex items-center gap-2.5">
@@ -1040,7 +991,7 @@
             </div>
 
             <!-- Bloc Contact Principal Bleu Marine #0B2046 -->
-            <div class="bg-navy text-white rounded-[2rem] overflow-hidden shadow-xl border border-steel/30 reveal">
+            <div class="bg-navy text-white rounded-[2rem] overflow-hidden shadow-lg border border-steel/30">
                 <div class="grid grid-cols-1 lg:grid-cols-12">
                     <div class="lg:col-span-5 bg-navy-light p-8 sm:p-10 flex flex-col justify-between space-y-6 border-b lg:border-b-0 lg:border-r border-white/10">
                         <div>
@@ -1133,9 +1084,15 @@
 
     <!-- PIED DE PAGE -->
     <footer class="bg-white border-t border-slateborder py-6">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
             <span class="font-display font-bold text-navy">El Hadj Amadou Diallo • Ingénieur Génie Civil & Master 1 Génie Urbain</span>
-            <span>Paris, France • © 2026</span>
+            <div class="flex items-center gap-4">
+                <span>Paris, France • © 2026</span>
+                <a href="#accueil" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-glacier hover:bg-steel-pale/60 border border-slateborder text-navy font-semibold transition-colors no-print">
+                    <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-steel"></i>
+                    <span>Haut de page</span>
+                </a>
+            </div>
         </div>
     </footer>
 
@@ -1169,21 +1126,21 @@
                     2. Résultats Chiffrés & Livrables
                 </button>
                 <button onclick="switchModalTab('rapport')" data-mtab="rapport" class="modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy cursor-pointer">
-                    3. Rapport PDF & Compétences
+                    3. Outils & Compétences Mobilisées
                 </button>
             </div>
 
             <!-- Contenu défilant -->
             <div id="acad-modal-body" class="p-6 sm:p-8 overflow-y-auto modal-scroll flex-1 space-y-6"></div>
 
-            <!-- Pied de modale : Précédent / Suivant + CTA PDF -->
+            <!-- Pied de modale : Précédent / Suivant + Fermer -->
             <div class="p-4 sm:px-7 bg-glacier border-t border-slateborder flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-2">
                     <button onclick="navigateAcademicModal(-1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-steel-pale/60 border border-slateborder text-navy text-xs font-bold transition-colors cursor-pointer">
                         <i data-lucide="arrow-left" class="w-4 h-4 text-steel"></i>
                         <span>Précédent</span>
                     </button>
-                    <span id="acad-modal-counter" class="text-xs font-mono font-bold text-steel px-1">1 / 8</span>
+                    <span id="acad-modal-counter" class="text-xs font-mono font-bold text-steel px-1">1 / 9</span>
                     <button onclick="navigateAcademicModal(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-steel-pale/60 border border-slateborder text-navy text-xs font-bold transition-colors cursor-pointer">
                         <span>Suivant</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 text-steel"></i>
@@ -1197,65 +1154,72 @@
 
     <script>
         // =========================================================================
-        // 1. DÉTECTION AUTOMATIQUE MULTI-EXTENSIONS POUR GITHUB PAGES
+        // 1. GESTION AUTOMATIQUE DES PHOTOS MULTI-EXTENSIONS (GITHUB PAGES)
         // =========================================================================
-        const profilePhotoCandidates = [
-            'photo-profil.jpg',
-            'photo-profil.jpeg',
-            'photo-profil.png',
-            'photo-profil.JPG',
-            'photo-profil.JPEG',
-            'photo-profil.PNG',
-            'Photo-profil.jpg',
-            'Photo-profil.jpeg',
-            'Photo-profil.png'
-        ];
-        let profileCandidateIndex = 0;
-
         function handleProfilePhotoLoad() {
-            const imgEl = document.getElementById('profile-photo-img');
-            const fallbackEl = document.getElementById('profile-photo-fallback');
-            if (imgEl) imgEl.classList.remove('hidden');
-            if (fallbackEl) fallbackEl.classList.add('hidden');
-        }
-
-        function tryNextProfilePhotoFormat(imgEl) {
-            profileCandidateIndex++;
-            if (profileCandidateIndex < profilePhotoCandidates.length) {
-                imgEl.src = profilePhotoCandidates[profileCandidateIndex];
-            } else {
-                imgEl.classList.add('hidden');
-                const fallbackEl = document.getElementById('profile-photo-fallback');
-                if (fallbackEl) fallbackEl.classList.remove('hidden');
+            const img = document.getElementById('profile-photo-img');
+            const fallback = document.getElementById('profile-photo-fallback');
+            if (img) img.classList.remove('hidden');
+            if (fallback) {
+                fallback.classList.add('hidden');
+                fallback.classList.remove('flex');
             }
         }
 
-        const thumbExtensions = ['.jpg', '.jpeg', '.png', '.JPG', '.JPEG', '.PNG'];
+        function tryNextProfilePhotoFormat(imgEl) {
+            const candidates = [
+                'photo-profil.jpeg',
+                'photo-profil.png',
+                'photo-profil.JPG',
+                'photo-profil.JPEG',
+                'photo-profil.PNG',
+                'Photo-profil.jpg',
+                'Photo-profil.jpeg',
+                'Photo-profil.png'
+            ];
+            const attempt = parseInt(imgEl.dataset.attempt || '0', 10);
+            if (attempt < candidates.length) {
+                imgEl.dataset.attempt = String(attempt + 1);
+                imgEl.src = candidates[attempt];
+            } else {
+                imgEl.onerror = null;
+                imgEl.classList.add('hidden');
+                const fallback = document.getElementById('profile-photo-fallback');
+                if (fallback) {
+                    fallback.classList.remove('hidden');
+                    fallback.classList.add('flex');
+                }
+            }
+        }
 
         function tryNextThumbFormat(imgEl, basePath) {
-            const currentAttempt = parseInt(imgEl.dataset.attempt || '0', 10) + 1;
-            if (currentAttempt < thumbExtensions.length) {
-                imgEl.dataset.attempt = currentAttempt;
-                imgEl.src = basePath + thumbExtensions[currentAttempt];
+            const exts = ['.jpeg', '.png', '.JPG', '.JPEG', '.PNG'];
+            const attempt = parseInt(imgEl.dataset.attempt || '0', 10);
+            if (attempt < exts.length) {
+                imgEl.dataset.attempt = String(attempt + 1);
+                imgEl.src = basePath + exts[attempt];
             } else {
+                imgEl.onerror = null;
                 imgEl.style.display = 'none';
-                if (imgEl.nextElementSibling) {
-                    imgEl.nextElementSibling.style.display = 'flex';
+                const fallback = imgEl.nextElementSibling;
+                if (fallback) {
+                    fallback.style.display = 'flex';
                 }
             }
         }
 
         // =========================================================================
-        // 2. DONNÉES COMPLÈTES DES 8 PROJETS ACADÉMIQUES & TECHNIQUES (EIVP & EPT)
+        // 2. DONNÉES COMPLÈTES DES 9 PROJETS PAR ORDRE CHRONOLOGIQUE DÉCROISSANT
+        //    (EIVP 2026 EN HAUT -> PFE 2025-2026 -> EPT DIC 3 -> EPT DIC 2)
         // =========================================================================
         const academicProjects = [
             {
                 id: 'cite-soleil-haiti',
                 category: 'genie-urbain',
                 categoryLabel: 'Génie Urbain & Risques',
-                year: '2025–2026',
-                title: 'Génie Urbain — Analyse de la vulnérabilité urbaine de Cité Soleil (Haïti)',
-                context: 'Projet académique — École des Ingénieurs de la Ville de Paris (EIVP)',
+                year: 'EIVP · 2026',
+                title: 'Projet Génie Urbain — Analyse de la vulnérabilité urbaine de Cité Soleil (Haïti)',
+                context: 'Projet académique — Master 1 Génie Urbain, École des Ingénieurs de la Ville de Paris (EIVP, 2026)',
                 role: 'Co-auteur — diagnostic territorial, analyse des risques et propositions d\'aménagement résilient',
                 tools: ['Diagnostic territorial', 'Analyse multi-aléas', 'VRD', 'ONU-Habitat / PPAB', 'UNICEF WASH'],
                 shortSummary: 'Analyse de la vulnérabilité urbaine de Cité Soleil (Port-au-Prince, Haïti, ~265 000 hab. sur 21,81 km², densité 12 000 hab./km²) : genèse historique, diagnostic VRD, exposition multi-aléas et pistes d\'aménagement résilient issues des cadres programmatiques de l\'ONU.',
@@ -1290,16 +1254,15 @@
                     'Urbanisme résilient et inclusif : mobilisation de cadres programmatiques onusiens (ONU-Habitat, OIM, UNICEF, Banque mondiale)'
                 ],
                 deliverables: 'Rapport d\'analyse territoriale et urbaine complet : genèse historique, diagnostic VRD, cartographie multi-aléas et gouvernance, et propositions d\'aménagement résilient.',
-                pdfUrl: 'rapports/cite-soleil.pdf',
                 thumbBase: 'images/cite-soleil'
             },
             {
                 id: 'eaux-pluviales-villiers',
                 category: 'hydraulique',
                 categoryLabel: 'Hydraulique & Eau',
-                year: '2025–2026',
-                title: 'Gestion Alternative des Eaux Pluviales — Étude comparative Parapluie / IA (Villiers-sur-Marne, 94)',
-                context: 'Projet académique — École des Ingénieurs de la Ville de Paris (EIVP)',
+                year: 'EIVP · 2026',
+                title: 'Projet Gestion Alternative des Eaux Pluviales — Étude comparative Parapluie / IA (Villiers-sur-Marne, 94)',
+                context: 'Projet académique — Master 1 Génie Urbain, École des Ingénieurs de la Ville de Paris (EIVP, 2026)',
                 role: 'Dimensionnement sous Parapluie, analyse comparative avec l\'IA, évaluation critique des deux approches',
                 tools: ['Logiciel Parapluie', 'PLU Villiers-sur-Marne', 'Infoterre (BRGM)', 'Analyse assistée par IA'],
                 shortSummary: 'Dimensionnement sous Parapluie d\'une filière de gestion alternative des eaux pluviales à Villiers-sur-Marne (10 983 m², sol argileux, débit de fuite limité à 5 L/s/ha pour T = 10 ans : toiture végétalisée 163,4 m³ + noue stockante 766,9 m³ = 930,3 m³) et étude comparative critique avec l\'IA.',
@@ -1334,103 +1297,58 @@
                     'Analyse comparative critique entre logiciel métier (Parapluie) et intelligence artificielle'
                 ],
                 deliverables: 'Dimensionnement complet sous Parapluie (930,3 m³ stockables), dimensionnement équivalent produit par l\'IA et étude comparative critique des deux approches.',
-                pdfUrl: 'rapports/villiers-parapluie.pdf',
                 thumbBase: 'images/villiers-parapluie'
             },
             {
-                id: 'hydraulique-tivaouane',
-                category: 'hydraulique',
-                categoryLabel: 'Hydraulique & Eau',
-                year: '2024–2025',
-                title: 'Hydraulique Urbaine — Dimensionnement des réseaux d\'eau du centre-ville de Tivaouane',
-                context: 'Projet académique — DIC 2 Génie Civil, École Polytechnique de Thiès (2024-2025)',
-                role: 'Co-auteur — dimensionnement complet des trois réseaux (AEP, EU, EP)',
-                tools: ['Porteau', 'EPANET', 'Python (Newton-Raphson)', 'Hardy Cross', 'Global Mapper', 'Hydraulic Toolbox'],
-                shortSummary: 'Dimensionnement intégré des réseaux d\'eau potable (AEP), d\'eaux usées (EU) et d\'eaux pluviales (EP) d\'une zone centrale de 129 ha de Tivaouane (projection 27 200 hab. en 2050) : château d\'eau de 1 683,94 m³, résolution maillée croisée (Hardy Cross / Porteau / EPANET / Python), raccordement STEP et devis global.',
+                id: 'pfe-transport-dakar',
+                category: 'transports',
+                categoryLabel: 'Transports & Mobilité',
+                year: 'EPT / CETUD · 2025–2026',
+                title: 'Projet de Fin d\'Études (PFE) — Analyse, cartographie et modélisation spatiale des infrastructures de transport collectif dans la région de Dakar',
+                context: 'Projet de Fin d\'Études (PFE) — Diplôme d\'Ingénieur de Conception, Génie Civil, École Polytechnique de Thiès (2025-2026), en partenariat avec le CETUD',
+                role: 'Co-auteur — analyse spatiale, modélisation multicritère et conception d\'un outil d\'aide à la décision',
+                tools: ['QGIS', 'Python géospatial', 'Streamlit', 'Folium', 'Plotly', 'Référentiel INGEROP'],
+                shortSummary: 'Étude de la desserte en transport collectif dans la région de Dakar (plus de 4 millions d\'habitants) visant à cartographier et hiérarchiser les déséquilibres territoriaux par les SIG et l\'analyse multicritère (84 gares et terminus géoréférencés, 82 terminus évalués, 21 sites en priorité haute) et livraison d\'un tableau de bord interactif au CETUD.',
                 kpis: [
-                    { label: 'Zone & Population 2050', value: '129 ha · 27 200 hab.' },
-                    { label: 'Volume utile château d\'eau', value: '1 683,94 m³ (H=27 m)' },
-                    { label: 'Débit dimensionnement AEP', value: '77,96 L/s' },
-                    { label: 'Réserve incendie / totale', value: '17 L/s · 31,01 L/s' }
+                    { label: 'Base géoréférencée (INGEROP)', value: '84 gares & terminus' },
+                    { label: 'Indice desserte (Dakar / Rufisque)', value: '77,96 vs 33,35' },
+                    { label: 'Priorisation AMC (82 sites)', value: '21 sites prioritaires' },
+                    { label: 'Hub en tête (Keur Massar MTOA)', value: 'Score 66,35' }
                 ],
                 axes: [
                     {
-                        title: '1. Zonage et estimation des besoins à l\'horizon 2050',
-                        content: 'Découpage de la zone centrale de 129 ha en 5 mailles sous Google Earth, recensement des habitations et équipements, projection démographique par croissance géométrique (13 185 hab. en 2025 → 27 200 hab. en 2050) et estimation des besoins journaliers.'
+                        title: '1. Actualisation du référentiel INGEROP',
+                        content: 'Constitution d\'une base de données géoréférencée actualisée regroupant 84 gares et terminus dans la région de Dakar (plus de 4 millions d\'habitants), avec structuration de la hiérarchie fonctionnelle du réseau.'
                     },
                     {
-                        title: '2. Dimensionnement du château d\'eau',
-                        content: 'Calcul des réserves (équilibre RE, incendie RI à 17 L/s pendant 2 h, rupture d\'usine et panne RU/RP), réserve totale maximale de 31,01 L/s, débit de dimensionnement de 77,96 L/s, volume utile de 1 683,94 m³, hauteur de surélévation de 27 m (pression min. 1,4 bar) et cuve cylindrique de 19 m de diamètre sur 6 m de hauteur utile.'
+                        title: '2. Analyse spatiale de la desserte et gradient centre-périphérie',
+                        content: 'Cartographie de la couverture spatiale des lignes DDD et AFTU et de leur articulation avec les corridors structurants (BRT, TER). L\'indice de performance de desserte met en évidence un gradient centre-périphérie marqué, classant Dakar (77,96) et Pikine (76,12) devant Keur Massar (58,57) et Rufisque (33,35), ce dernier concentrant les scores communaux les plus faibles.'
                     },
                     {
-                        title: '3. Réseau AEP maillé (validation croisée 4 méthodes)',
-                        content: 'Répartition des consommations nodales, calcul manuel par la méthode de Hardy Cross, puis simulation et validation croisée sous Porteau, EPANET et un solveur Python implémentant la méthode de Newton-Raphson.'
+                        title: '3. Croisement avec les projections démographiques à l\'horizon 2035',
+                        content: 'Confrontation des indicateurs de desserte avec les projections démographiques à l\'horizon 2035, confirmant une inadéquation structurelle : les communes en plus forte croissance démographique sont aussi les moins pourvues en projets d\'aménagement des gares et terminus.'
                     },
                     {
-                        title: '4. Réseaux EU / EP et devis quantitatif estimatif',
-                        content: 'Dimensionnement des collecteurs EU, profils en long et raccordement à la station d\'épuration de Pambal ; délimitation des bassins versants sous Global Mapper, méthode rationnelle et dimensionnement des canaux EP sous Hydraulic Toolbox ; chiffrage global des trois réseaux.'
+                        title: '4. Analyse multicritère (AMC) et tableau de bord interactif livré au CETUD',
+                        content: 'Application d\'une méthode AMC à six critères pondérés sur 82 terminus (normalisation, indice de priorité, comparaison poids nominaux vs contribution réelle à la variance, matrice de corrélation et analyse de sensibilité par scénarios), identifiant 21 sites en priorité haute dont deux hubs pilotes complémentaires : Lat Dior (pôle central de désaturation) et Keur Massar MTOA (en tête avec un score de 66,35). Conception et livraison au CETUD d\'un tableau de bord interactif en trois couches (données, traitement, interface) sous Streamlit, Folium et Plotly permettant la cartographie dynamique du réseau, la consultation des fiches gares et la simulation de pondérations alternatives.'
                     }
                 ],
                 skills: [
-                    'Hydraulique urbaine : estimation des besoins, dimensionnement de châteaux d\'eau et débits de pointe',
-                    'Résolution de réseaux maillés : Hardy Cross, Newton-Raphson (Python), Porteau et EPANET',
-                    'Assainissement EU & EP : profils en long, méthode rationnelle, Global Mapper et Hydraulic Toolbox',
-                    'Économie de projet : devis quantitatif et estimatif des trois réseaux et devis global'
+                    'SIG et analyse spatiale : géocodage, buffers, isochrones, cartes choroplètes et analyse de couverture spatiale',
+                    'Analyse multicritère (AMC) : construction d\'indices pondérés, normalisation, analyse de sensibilité et de robustesse',
+                    'Programmation et modélisation numérique : Python géospatial, développement d\'un dashboard interactif (Streamlit, Folium, Plotly)',
+                    'Mobilité urbaine : diagnostic de desserte, articulation avec les projections démographiques 2035 et les projets structurants (BRT, TER)',
+                    'Aide à la décision : priorisation d\'investissements en contexte de ressources limitées et livraison d\'un outil opérationnel au CETUD'
                 ],
-                deliverables: 'Rapport technique complet : zonage et besoins 2050, château d\'eau, réseau AEP (Hardy Cross + Porteau/EPANET/Python), réseaux EU et EP, et devis global.',
-                pdfUrl: 'rapports/tivaouane.pdf',
-                thumbBase: 'images/tivaouane'
-            },
-            {
-                id: 'sig-thies',
-                category: 'sig',
-                categoryLabel: 'SIG & Photogrammétrie',
-                year: '2025–2026',
-                title: 'SIG — Analyse spatiale et territoriale du département de Thiès',
-                context: 'Projet académique — DIC 3 Génie Civil, École Polytechnique de Thiès (2025-2026)',
-                role: 'Auteur et analyste SIG (traitements, analyses, cartographie)',
-                tools: ['QGIS 3.x', 'GRASS GIS (r.watershed)', 'WGS 84 / UTM 28N', 'Copernicus / WorldPop / OSM'],
-                shortSummary: 'Analyse spatiale multi-thématique du département de Thiès (Copernicus Land Cover, OSM, WorldPop, MNT SRTM 30 m) : occupation du sol 2015-2019, réseau routier et enclavement (tampon 500 m), croissance démographique 2020-2024 (+2,5 %/an), hydrographie GRASS GIS et accès aux services publics.',
-                kpis: [
-                    { label: 'Croissance démographique', value: '815k → 896,5k (+2,5%/an)' },
-                    { label: 'Zone tampon enclavement', value: '500 m (Différence)' },
-                    { label: 'Résolution MNT drainage', value: 'SRTM 30 m (D8)' },
-                    { label: 'Cartes thématiques', value: '8 cartes produites' }
-                ],
-                axes: [
-                    {
-                        title: '1. Occupation du sol et étalement urbain (2015–2019)',
-                        content: 'Vectorisation et reclassification des rasters Copernicus Global Land Cover via expressions CASE/WHEN, analyse comparative des mutations (+175 % zones humides, −50 % plans d\'eau) et évaluation critique de la résolution de 100 m.'
-                    },
-                    {
-                        title: '2. Réseau routier et accessibilité territoriale',
-                        content: 'Découpage et reclassification du réseau OpenStreetMap selon la nomenclature sénégalaise (nationale, régionale, urbaine, pistes), calcul des linéaires et identification des zones enclavées par zone tampon de 500 m et outil Différence.'
-                    },
-                    {
-                        title: '3. Démographie, densité et accès aux services publics',
-                        content: 'Traitement des rasters WorldPop 2020–2024 en 5 classes de densité, calcul de la croissance démographique par soustraction raster (≈ 815 000 → 896 500 hab., +2,5 %/an) et analyse de desserte en santé et éducation.'
-                    },
-                    {
-                        title: '4. Extraction hydrographique sous GRASS GIS',
-                        content: 'Extraction automatique du réseau de drainage depuis le MNT SRTM 30 m via GRASS GIS (r.watershed, algorithme D8), vectorisation, hiérarchisation en trois ordres et enrichissement OSM.'
-                    }
-                ],
-                skills: [
-                    'Traitement raster & vectoriel sous QGIS 3.x et GRASS GIS (reclassification, polygonisation, algorithme D8)',
-                    'Analyse attributaire avancée : expressions CASE/WHEN, jointures spatiales, zones tampons et différences',
-                    'Analyses comparatives multi-dates (occupation du sol et dynamique démographique)',
-                    'Cartographie thématique : mise en page rigoureuse de 8 cartes avec légendes, échelles et projections UTM 28N'
-                ],
-                deliverables: '8 cartes thématiques complètes : occupation du sol 2015 et 2019, réseau routier, accessibilité routière, densité 2024, croissance 2020-2024, réseau hydrographique et services publics.',
-                pdfUrl: 'rapports/sig-thies.pdf',
-                thumbBase: 'images/sig-thies'
+                deliverables: 'Rapport de PFE complet, base de données géoréférencée actualisée (84 sites), cartes thématiques (couverture, indice de performance, priorisation), analyse multicritère documentée et tableau de bord interactif livré au CETUD.',
+                thumbBase: 'images/pfe-dakar'
             },
             {
                 id: 'barrage-ndiayene-lour',
                 category: 'hydraulique',
                 categoryLabel: 'Hydraulique & Eau',
-                year: '2025–2026',
-                title: 'Structures Hydrauliques — Barrage de rétention de Ndiayène Lour',
+                year: 'EPT · 2025–2026',
+                title: 'Projet Structures Hydrauliques — Barrage de rétention de Ndiayène Lour',
                 context: 'Projet académique — 5e année Génie Civil, École Polytechnique de Thiès (2025-2026)',
                 role: 'Co-auteur — étude hydrologique, dimensionnement et analyse de stabilité',
                 tools: ['QGIS (MNT SRTM 30 m)', 'ORSTOM / CIEH / Gumbel', 'X0 EIER/CIEH', 'Bazin / Molitor', 'Kozeny & Fellenius'],
@@ -1466,15 +1384,57 @@
                     'Analyse morphométrique sous QGIS et évaluation économique de projet hydraulique'
                 ],
                 deliverables: 'Rapport technique complet en 11 chapitres : hydrologie, dimensionnement de la digue et de l\'évacuateur, infiltrations, stabilité, courbe H-V-S et chiffrage.',
-                pdfUrl: 'rapports/barrage-ndiayene.pdf',
                 thumbBase: 'images/barrage-ndiayene'
+            },
+            {
+                id: 'sig-thies',
+                category: 'sig',
+                categoryLabel: 'SIG & Photogrammétrie',
+                year: 'EPT · 2025–2026',
+                title: 'Projet SIG — Analyse spatiale et territoriale du département de Thiès',
+                context: 'Projet académique — DIC 3 Génie Civil, École Polytechnique de Thiès (2025-2026)',
+                role: 'Auteur et analyste SIG (traitements, analyses, cartographie)',
+                tools: ['QGIS 3.x', 'GRASS GIS (r.watershed)', 'WGS 84 / UTM 28N', 'Copernicus / WorldPop / OSM'],
+                shortSummary: 'Analyse spatiale multi-thématique du département de Thiès (Copernicus Land Cover, OSM, WorldPop, MNT SRTM 30 m) : occupation du sol 2015-2019, réseau routier et enclavement (tampon 500 m), croissance démographique 2020-2024 (+2,5 %/an), hydrographie GRASS GIS et accès aux services publics.',
+                kpis: [
+                    { label: 'Croissance démographique', value: '815k → 896,5k (+2,5%/an)' },
+                    { label: 'Zone tampon enclavement', value: '500 m (Différence)' },
+                    { label: 'Résolution MNT drainage', value: 'SRTM 30 m (D8)' },
+                    { label: 'Cartes thématiques', value: '8 cartes produites' }
+                ],
+                axes: [
+                    {
+                        title: '1. Occupation du sol et étalement urbain (2015–2019)',
+                        content: 'Vectorisation et reclassification des rasters Copernicus Global Land Cover via expressions CASE/WHEN, analyse comparative des mutations (+175 % zones humides, −50 % plans d\'eau) et évaluation critique de la résolution de 100 m.'
+                    },
+                    {
+                        title: '2. Réseau routier et accessibilité territoriale',
+                        content: 'Découpage et reclassification du réseau OpenStreetMap selon la nomenclature sénégalaise (nationale, régionale, urbaine, pistes), calcul des linéaires et identification des zones enclavées par zone tampon de 500 m et outil Différence.'
+                    },
+                    {
+                        title: '3. Démographie, densité et accès aux services publics',
+                        content: 'Traitement des rasters WorldPop 2020–2024 en 5 classes de densité, calcul de la croissance démographique par soustraction raster (≈ 815 000 → 896 500 hab., +2,5 %/an) et analyse de desserte en santé et éducation.'
+                    },
+                    {
+                        title: '4. Extraction hydrographique sous GRASS GIS',
+                        content: 'Extraction automatique du réseau de drainage depuis le MNT SRTM 30 m via GRASS GIS (r.watershed, algorithme D8), vectorisation, hiérarchisation en trois ordres et enrichissement OSM.'
+                    }
+                ],
+                skills: [
+                    'Traitement raster & vectoriel sous QGIS 3.x et GRASS GIS (reclassification, polygonisation, algorithme D8)',
+                    'Analyse attributaire avancée : expressions CASE/WHEN, jointures spatiales, zones tampons et différences',
+                    'Analyses comparatives multi-dates (occupation du sol et dynamique démographique)',
+                    'Cartographie thématique : mise en page rigoureuse de 8 cartes avec légendes, échelles et projections UTM 28N'
+                ],
+                deliverables: '8 cartes thématiques complètes : occupation du sol 2015 et 2019, réseau routier, accessibilité routière, densité 2024, croissance 2020-2024, réseau hydrographique et services publics.',
+                thumbBase: 'images/sig-thies'
             },
             {
                 id: 'anc-famille-diop',
                 category: 'hydraulique',
                 categoryLabel: 'Hydraulique & Eau',
-                year: '2025–2026',
-                title: 'Traitement des Eaux & Assainissement — Filière ANC (Famille DIOP)',
+                year: 'EPT · 2025–2026',
+                title: 'Projet Traitement des Eaux et Assainissement — Dimensionnement d\'un système d\'assainissement non collectif (Famille DIOP)',
                 context: 'Projet académique — DIC 3 Génie Civil, École Polytechnique de Thiès (2025-2026)',
                 role: 'Co-auteur — conception et dimensionnement complet de la filière ANC',
                 tools: ['Dimensionnement hydraulique', 'Pédologie / Perméabilité', 'Génie Civil', 'DQE'],
@@ -1510,15 +1470,14 @@
                     'Établissement de devis quantitatifs et estimatifs (DQE)'
                 ],
                 deliverables: 'Rapport technique complet : justification de filière, notes de calcul (FTE, bac dégraisseur, lit d\'épandage), schéma de principe, plan d\'entretien et DQE.',
-                pdfUrl: 'rapports/anc-diop.pdf',
                 thumbBase: 'images/anc-diop'
             },
             {
                 id: 'photogrammetrie-goree',
                 category: 'sig',
                 categoryLabel: 'SIG & Photogrammétrie',
-                year: '2025–2026',
-                title: 'Photogrammétrie — Analyse et modélisation 3D de l\'île de Gorée',
+                year: 'EPT · 2025–2026',
+                title: 'Projet Photogrammétrie — Analyse et modélisation 3D de l\'île de Gorée',
                 context: 'Projet académique — Groupe 4, École Polytechnique de Thiès (2025-2026)',
                 role: 'Co-auteur — acquisition, traitement photogrammétrique et analyse spatiale',
                 tools: ['Drone UAV', 'Agisoft Metashape', 'QGIS', 'GeoTIFF / MNE'],
@@ -1554,15 +1513,57 @@
                     'Approche critique (absence de GCP) et recommandations d\'intégration LiDAR / BIM'
                 ],
                 deliverables: 'Modèle 3D texturé de l\'île de Gorée, orthomosaïque géoréférencée, MNE, courbes de niveau, carte d\'occupation du sol et rapport technique.',
-                pdfUrl: 'rapports/goree-3d.pdf',
                 thumbBase: 'images/goree-3d'
+            },
+            {
+                id: 'hydraulique-tivaouane',
+                category: 'hydraulique',
+                categoryLabel: 'Hydraulique & Eau',
+                year: 'EPT · 2024–2025',
+                title: 'Projet Hydraulique Urbaine — Dimensionnement des réseaux d\'eau du centre-ville de Tivaouane',
+                context: 'Projet académique — DIC 2 Génie Civil, École Polytechnique de Thiès (2024-2025)',
+                role: 'Co-auteur — dimensionnement complet des trois réseaux (AEP, EU, EP)',
+                tools: ['Porteau', 'EPANET', 'Python (Newton-Raphson)', 'Hardy Cross', 'Global Mapper', 'Hydraulic Toolbox'],
+                shortSummary: 'Dimensionnement intégré des réseaux d\'eau potable (AEP), d\'eaux usées (EU) et d\'eaux pluviales (EP) d\'une zone centrale de 129 ha de Tivaouane (projection 27 200 hab. en 2050) : château d\'eau de 1 683,94 m³, résolution maillée croisée (Hardy Cross / Porteau / EPANET / Python), raccordement STEP et devis global.',
+                kpis: [
+                    { label: 'Zone & Population 2050', value: '129 ha · 27 200 hab.' },
+                    { label: 'Volume utile château d\'eau', value: '1 683,94 m³ (H=27 m)' },
+                    { label: 'Débit dimensionnement AEP', value: '77,96 L/s' },
+                    { label: 'Réserve incendie / totale', value: '17 L/s · 31,01 L/s' }
+                ],
+                axes: [
+                    {
+                        title: '1. Zonage et estimation des besoins à l\'horizon 2050',
+                        content: 'Découpage de la zone centrale de 129 ha en 5 mailles sous Google Earth, recensement des habitations et équipements, projection démographique par croissance géométrique (13 185 hab. en 2025 → 27 200 hab. en 2050) et estimation des besoins journaliers.'
+                    },
+                    {
+                        title: '2. Dimensionnement du château d\'eau',
+                        content: 'Calcul des réserves (équilibre RE, incendie RI à 17 L/s pendant 2 h, rupture d\'usine et panne RU/RP), réserve totale maximale de 31,01 L/s, débit de dimensionnement de 77,96 L/s, volume utile de 1 683,94 m³, hauteur de surélévation de 27 m (pression min. 1,4 bar) et cuve cylindrique de 19 m de diamètre sur 6 m de hauteur utile.'
+                    },
+                    {
+                        title: '3. Réseau AEP maillé (validation croisée 4 méthodes)',
+                        content: 'Répartition des consommations nodales, calcul manuel par la méthode de Hardy Cross, puis simulation et validation croisée sous Porteau, EPANET et un solveur Python implémentant la méthode de Newton-Raphson.'
+                    },
+                    {
+                        title: '4. Réseaux EU / EP et devis quantitatif estimatif',
+                        content: 'Dimensionnement des collecteurs EU, profils en long et raccordement à la station d\'épuration de Pambal ; délimitation des bassins versants sous Global Mapper, méthode rationnelle et dimensionnement des canaux EP sous Hydraulic Toolbox ; chiffrage global des trois réseaux.'
+                    }
+                ],
+                skills: [
+                    'Hydraulique urbaine : estimation des besoins, dimensionnement de châteaux d\'eau et débits de pointe',
+                    'Résolution de réseaux maillés : Hardy Cross, Newton-Raphson (Python), Porteau et EPANET',
+                    'Assainissement EU & EP : profils en long, méthode rationnelle, Global Mapper et Hydraulic Toolbox',
+                    'Économie de projet : devis quantitatif et estimatif des trois réseaux et devis global'
+                ],
+                deliverables: 'Rapport technique complet : zonage et besoins 2050, château d\'eau, réseau AEP (Hardy Cross + Porteau/EPANET/Python), réseaux EU et EP, et devis global.',
+                thumbBase: 'images/tivaouane'
             },
             {
                 id: 'crochet-grue-ansys',
                 category: 'structures',
                 categoryLabel: 'Structures & MEF',
-                year: '2024–2025',
-                title: 'Structures 1 — Étude et simulation d\'un crochet de grue par éléments finis',
+                year: 'EPT · 2024–2025',
+                title: 'Projet Structures 1 — Étude et simulation d\'un crochet de grue par la méthode des éléments finis',
                 context: 'Projet académique — DIC 2 Génie Civil, École Polytechnique de Thiès (2024-2025)',
                 role: 'Co-auteur — modélisation, simulation et optimisation',
                 tools: ['ANSYS (MEF)', 'Modélisation CAO', 'ISO 4779 / ISO 7597', 'Standards FEM'],
@@ -1598,13 +1599,12 @@
                     'Optimisation structurelle sous exigences normatives (ISO 4779, ISO 7597, FEM)'
                 ],
                 deliverables: 'Rapport complet de simulation MEF : hypothèses, modélisation CAO/maillage, cartes de contraintes Von Mises, convergence et optimisation.',
-                pdfUrl: 'rapports/crochet-ansys.pdf',
                 thumbBase: 'images/crochet-ansys'
             }
         ];
 
         // =========================================================================
-        // 3. RENDU DES PROJETS ACADÉMIQUES (SANS BOUTONS D'ÉDITION)
+        // 3. RENDU DES PROJETS ACADÉMIQUES (UN SEUL BOUTON PAR CARTE + GRILLE 2/LIGNE)
         // =========================================================================
         let currentAcadFilter = 'all';
         let activeAcadModalIdx = 0;
@@ -1612,6 +1612,17 @@
 
         function getProjectSvgIllustration(category, isLarge) {
             const heightClass = isLarge ? 'h-56' : 'h-full';
+            if (category === 'transports') {
+                return `<svg class="w-full ${heightClass} bg-gradient-to-br from-navy-dark via-navy to-steel text-white" viewBox="0 0 400 225" fill="none">
+                    <path d="M35 165 C 110 155, 145 75, 225 85 C 295 95, 315 55, 365 50" stroke="#DCE4EE" stroke-width="2.5" stroke-dasharray="6 4"/>
+                    <path d="M35 125 L 145 115 L 225 145 L 365 130" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2"/>
+                    <circle cx="145" cy="115" r="7" fill="#FFFFFF"/>
+                    <circle cx="225" cy="85" r="9" fill="#DCE4EE" stroke="#0B2046" stroke-width="2.5"/>
+                    <circle cx="310" cy="65" r="7" fill="#FFFFFF"/>
+                    <circle cx="35" cy="165" r="5" fill="#DCE4EE"/>
+                    <circle cx="365" cy="130" r="5" fill="#DCE4EE"/>
+                </svg>`;
+            }
             if (category === 'genie-urbain') {
                 return `<svg class="w-full ${heightClass} bg-gradient-to-br from-navy to-steel text-white" viewBox="0 0 400 225" fill="none">
                     <rect x="30" y="130" width="45" height="65" rx="4" fill="#FFFFFF" fill-opacity="0.14"/>
@@ -1701,7 +1712,7 @@
 
             grid.innerHTML = filtered.map(({ proj, index }) => {
                 return `
-                    <article class="interactive-card bg-white rounded-3xl border border-slateborder overflow-hidden flex flex-col justify-between shadow-2xs group">
+                    <article class="interactive-card bg-white rounded-3xl border border-slateborder overflow-hidden flex flex-col justify-between">
                         <div>
                             <!-- MINIATURE 16:9 PROPRE AVEC DÉTECTION MULTI-EXTENSIONS -->
                             <div class="relative aspect-video w-full bg-glacier overflow-hidden border-b border-slateborder cursor-pointer" onclick="openAcademicModal(${index}, 'etude')">
@@ -1710,7 +1721,7 @@
                                     data-attempt="0"
                                     alt="Miniature — ${proj.title}" 
                                     onerror="tryNextThumbFormat(this, '${proj.thumbBase}')"
-                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                    class="w-full h-full object-cover"
                                 >
                                 <div style="display:none;" class="w-full h-full items-center justify-center">
                                     ${getProjectSvgIllustration(proj.category, false)}
@@ -1753,196 +1764,19 @@
                             </div>
                         </div>
 
-                        <!-- Actions bas de carte -->
-                        <div class="px-6 pb-6 pt-3 border-t border-slateborder flex items-center gap-2 no-print">
+                        <!-- Action unique en bas de carte -->
+                        <div class="px-6 pb-6 pt-3 border-t border-slateborder no-print">
                             <button 
                                 onclick="openAcademicModal(${index}, 'etude')" 
-                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition-colors cursor-pointer"
+                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition-colors cursor-pointer"
                             >
                                 <i data-lucide="book-open" class="w-3.5 h-3.5 text-steel-pale"></i>
                                 <span>Voir l'étude détaillée</span>
                             </button>
-
-                            <a 
-                                href="${proj.pdfUrl}" 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-steel-pale hover:bg-steel hover:text-white text-navy text-xs font-bold transition-colors"
-                                title="Ouvrir le rapport PDF complet"
-                            >
-                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                                <span>PDF</span>
-                            </a>
                         </div>
                     </article>
                 `;
             }).join('');
-
-            lucide.createIcons();
-        }
-
-        // =========================================================================
-        // 4. MODALE DÉTAILLÉE D'UN PROJET (3 ONGLETS + NAVIGATION PRÉC/SUIV)
-        // =========================================================================
-        function openAcademicModal(index, tab = 'etude') {
-            activeAcadModalIdx = index;
-            activeModalTab = tab;
-            renderAcademicModalContent();
-            const modal = document.getElementById('academic-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeAcademicModal() {
-            const modal = document.getElementById('academic-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.style.overflow = '';
-        }
-
-        function navigateAcademicModal(step) {
-            activeAcadModalIdx = (activeAcadModalIdx + step + academicProjects.length) % academicProjects.length;
-            renderAcademicModalContent();
-        }
-
-        function switchModalTab(tab) {
-            activeModalTab = tab;
-            renderAcademicModalContent();
-        }
-
-        function renderAcademicModalContent() {
-            const proj = academicProjects[activeAcadModalIdx];
-            if (!proj) return;
-
-            document.getElementById('acad-modal-badge').textContent = proj.categoryLabel;
-            document.getElementById('acad-modal-year').textContent = proj.context;
-            document.getElementById('acad-modal-title').textContent = proj.title;
-            document.getElementById('acad-modal-role').textContent = `Rôle : ${proj.role}`;
-            document.getElementById('acad-modal-counter').textContent = `${activeAcadModalIdx + 1} / ${academicProjects.length}`;
-
-            document.querySelectorAll('.modal-tab-btn').forEach(btn => {
-                if (btn.dataset.mtab === activeModalTab) {
-                    btn.className = 'modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-navy text-navy bg-glacier cursor-pointer';
-                } else {
-                    btn.className = 'modal-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-navy cursor-pointer';
-                }
-            });
-
-            const body = document.getElementById('acad-modal-body');
-
-            if (activeModalTab === 'etude') {
-                body.innerHTML = `
-                    <!-- Aperçu visuel du projet -->
-                    <div class="relative rounded-2xl overflow-hidden border border-slateborder bg-glacier">
-                        <img 
-                            src="${proj.thumbBase}.jpg" 
-                            data-attempt="0"
-                            alt="${proj.title}" 
-                            onerror="tryNextThumbFormat(this, '${proj.thumbBase}')"
-                            class="w-full max-h-72 object-cover"
-                        >
-                        <div style="display:none;">
-                            ${getProjectSvgIllustration(proj.category, true)}
-                        </div>
-                    </div>
-
-                    <!-- Synthèse -->
-                    <div class="p-4 sm:p-5 rounded-2xl bg-glacier border border-slateborder text-xs sm:text-sm text-navy leading-relaxed">
-                        <span class="font-display font-bold text-steel uppercase text-xs tracking-wider block mb-1">Synthèse de l'étude</span>
-                        ${proj.shortSummary}
-                    </div>
-
-                    <!-- Décomposition complète de la méthodologie -->
-                    <div class="space-y-3.5">
-                        <h4 class="font-display font-bold text-base text-navy">Méthodologie, hypothèses et développement technique</h4>
-                        ${proj.axes.map(axis => `
-                            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slateborder space-y-1.5">
-                                <h5 class="font-display font-bold text-sm sm:text-base text-navy">${axis.title}</h5>
-                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${axis.content}</p>
-                            </div>
-                        `).join('')}
-                    </div>
-                `;
-            } else if (activeModalTab === 'resultats') {
-                body.innerHTML = `
-                    <div class="space-y-5">
-                        <div>
-                            <h4 class="font-display font-bold text-base text-navy mb-3">Indicateurs techniques & résultats chiffrés</h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                ${proj.kpis.map(kpi => `
-                                    <div class="p-4 rounded-2xl bg-glacier border border-slateborder flex items-center justify-between">
-                                        <span class="text-xs sm:text-sm font-semibold text-slate-600">${kpi.label}</span>
-                                        <span class="font-mono text-base sm:text-lg font-bold text-navy">${kpi.value}</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-
-                        <div class="p-5 rounded-2xl bg-navy text-white space-y-2">
-                            <span class="text-xs font-bold uppercase tracking-wider text-steel-pale">Livrables & Productions du projet</span>
-                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${proj.deliverables}</p>
-                        </div>
-                    </div>
-                `;
-            } else {
-                body.innerHTML = `
-                    <div class="space-y-5">
-                        <!-- Bloc Rapport PDF -->
-                        <div class="bg-glacier rounded-3xl p-6 border border-slateborder space-y-4">
-                            <div class="flex items-start gap-3.5">
-                                <div class="w-12 h-12 rounded-2xl bg-navy text-white flex items-center justify-center shrink-0">
-                                    <i data-lucide="file-text" class="w-6 h-6 text-steel-pale"></i>
-                                </div>
-                                <div>
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-steel">Document Technique (PDF)</span>
-                                    <h4 class="font-display font-bold text-base sm:text-lg text-navy">${proj.title}</h4>
-                                </div>
-                            </div>
-
-                            <div class="p-4 rounded-2xl bg-white border-2 border-navy flex flex-col sm:flex-row items-center justify-between gap-4">
-                                <div>
-                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-navy">
-                                        <i data-lucide="file-check-2" class="w-4 h-4 text-steel"></i>
-                                        Rapport d'ingénierie complet disponible en consultation
-                                    </span>
-                                    <p class="text-xs text-slate-500 mt-1">Format PDF • Notes de calcul, cartographies et livrables</p>
-                                </div>
-                                <a href="${proj.pdfUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition-colors shrink-0">
-                                    <i data-lucide="external-link" class="w-4 h-4 text-steel-pale"></i>
-                                    <span>Consulter le rapport PDF</span>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Outils & Compétences mobilisées -->
-                        <div class="p-5 rounded-2xl bg-white border border-slateborder space-y-3">
-                            <h4 class="font-display font-bold text-base text-navy">Outils, normes et compétences mobilisées</h4>
-                            <div class="flex flex-wrap gap-2 pb-2">
-                                ${proj.tools.map(t => `
-                                    <span class="px-3 py-1 rounded-xl bg-glacier border border-slateborder text-xs font-bold text-navy">${t}</span>
-                                `).join('')}
-                            </div>
-                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
-                                ${proj.skills.map(s => `
-                                    <li class="flex items-start gap-2.5">
-                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-steel shrink-0 mt-0.5"></i>
-                                        <span>${s}</span>
-                                    </li>
-                                `).join('')}
-                            </ul>
-                        </div>
-                    </div>
-                `;
-            }
-
-            const footerCta = document.getElementById('acad-modal-footer-cta');
-            footerCta.innerHTML = `
-                <a href="${proj.pdfUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition-colors">
-                    <i data-lucide="external-link" class="w-3.5 h-3.5 text-steel-pale"></i>
-                    <span>Ouvrir le rapport PDF</span>
-                </a>
-            `;
 
             lucide.createIcons();
         }
@@ -1971,22 +1805,30 @@
         document.addEventListener('DOMContentLoaded', () => {
             renderAcademicProjects();
             lucide.createIcons();
-            initScrollObservers();
-            initPhotoTilt();
+            initNavObserver();
         });
 
-        function initPhotoTilt() {
-            const card = document.getElementById('hero-photo-card');
-            if (!card) return;
-            card.addEventListener('mousemove', (e) => {
-                const rect = card.getBoundingClientRect();
-                const x = (e.clientX - rect.left) / rect.width - 0.5;
-                const y = (e.clientY - rect.top) / rect.height - 0.5;
-                card.style.transform = `rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
-            });
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = 'rotateY(0deg) rotateX(0deg)';
-            });
+        function initNavObserver() {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const navObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            if (link.dataset.nav === id) {
+                                link.classList.remove('text-slate-500', 'border-transparent', 'font-medium');
+                                link.classList.add('text-navy', 'border-navy', 'font-semibold');
+                            } else {
+                                link.classList.add('text-slate-500', 'border-transparent', 'font-medium');
+                                link.classList.remove('text-navy', 'border-navy', 'font-semibold');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: '-35% 0px -55% 0px' });
+
+            sections.forEach(sec => navObserver.observe(sec));
         }
 
         function toggleAccordion(id, btn) {
@@ -1997,55 +1839,6 @@
                 icon.style.transform = content.classList.contains('open') ? 'rotate(0deg)' : 'rotate(180deg)';
             }
         }
-
-        window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY;
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-            document.getElementById('scroll-progress').style.width = `${progress}%`;
-        });
-
-        function initScrollObservers() {
-            const revealObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                    }
-                });
-            }, { threshold: 0.1 });
-
-            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-            const sections = document.querySelectorAll('section[id]');
-            const navLinks = document.querySelectorAll('.nav-link');
-            const sectionObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const id = entry.target.getAttribute('id');
-                        navLinks.forEach(link => {
-                            if (link.dataset.nav === id) {
-                                link.classList.add('text-navy', 'border-navy', 'font-semibold');
-                                link.classList.remove('text-slate-500', 'border-transparent', 'font-medium');
-                            } else {
-                                link.classList.remove('text-navy', 'border-navy', 'font-semibold');
-                                link.classList.add('text-slate-500', 'border-transparent', 'font-medium');
-                            }
-                        });
-                    }
-                });
-            }, { rootMargin: '-35% 0px -55% 0px' });
-
-            sections.forEach(sec => sectionObserver.observe(sec));
-        }
-
-        document.getElementById('academic-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'academic-modal') closeAcademicModal();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeAcademicModal();
-            }
-        });
 
         const mobileBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
